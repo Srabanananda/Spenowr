@@ -30,15 +30,18 @@ const EachProduct = ({...props}) =>{
     return(
         <TouchableOpacity 
             onPress={()=>navigation.push('ProductDetails',{'productSlug':slug_url})} 
-            style={[styles.productCell, { opacity: 0.9 }, containerStyle]} >
+            style={[{ opacity: 0.9 }, containerStyle]} >
             <>
-                <View style={styles.productCardWrapper}>
+            <View style={styles.productCardWrapper}>
+                    <ScaledImage source={{ uri: NEW_IMG_BASE + primary_reduced_image }} />
+                </View>
+                {/* <View style={styles.productCardWrapper}>
                     <FastImage
                         style={styles.productImage}
                         source={{ uri: NEW_IMG_BASE + primary_reduced_image }}
-                        resizeMode="cover"
+                        resizeMode={FastImage.resizeMode.cover}
                     />
-                </View>
+                </View> */}
                 <Text numberOfLines={1} style={styles.titleHead}>{Capitalize(title)}</Text>
                 <View style={styles.catSubcat}>
                     <Text style={styles.cat}>{category} {category!=='' && subCategory!== '' ? '|':''} {subCategory}</Text>

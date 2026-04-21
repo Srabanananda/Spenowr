@@ -11,12 +11,13 @@ import { getJobCategoriesList,getJobSubCategoryList } from '../../../../../../..
 import { getKeyByValue, isCurrentDateGreater, tagValidator } from '../../../../../../../@Utils/helperFiles/helpers';
 import { addJob, addProject } from '../../../../../../../@Endpoints/Core/Tabs/More/index';
 import GLOBALJSON from '@Assets/JsonFiles/global.json';
-import DatePicker from 'react-native-datepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import DefaultButton from '../../../../../../../@GlobalComponents/DefaultButton';
 import Toast from 'react-native-simple-toast';
 import moment from 'moment';
 import CheckBox from '@react-native-community/checkbox';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Platform } from 'react-native';
 
 const {data:{country,Currency,Accounts}} = GLOBALJSON;
 
@@ -48,6 +49,7 @@ const CreateProject = ({...props}: CreateProjectProps) =>{
     const [endDate, setEndDate] = useState(EditData ? EditData.end_date : currentDate);
     const [selectedCategory, setSelectedCategory] = useState({name : 'Select A Category', value : 'Select A Category'});
     const [selectedSubCategory, setSelectedSubCategory] = useState({name : 'Select A Sub Category', value : 'Select A Sub Category'});
+    const [activePicker, setActivePicker] = useState(null);
 
     const [loader, setLoader] = useState(false);
 
@@ -121,6 +123,24 @@ const CreateProject = ({...props}: CreateProjectProps) =>{
             });
     };
 
+    const formatDate = (value) => {
+        if (!value) return '';
+        const d = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(d.getTime())) return '';
+        const yyyy = d.getFullYear();
+        const mm = `${d.getMonth() + 1}`.padStart(2, '0');
+        const dd = `${d.getDate()}`.padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const onChangeDate = (_event, selectedDate) => {
+        if (Platform.OS === 'android') setActivePicker(null);
+        if (!selectedDate || !activePicker) return;
+        const formatted = formatDate(selectedDate);
+        if (activePicker === 'startDate') setStartDate(formatted);
+        if (activePicker === 'endDate') setEndDate(formatted);
+    };
+
     const generateFormData = () => {
         const data = new FormData();
         data.append('title',title);
@@ -188,50 +208,33 @@ const CreateProject = ({...props}: CreateProjectProps) =>{
                     selectedPtype.value === 'One Time' && 
                     <>
                         <Text style={GlobalStyles.inputHeaderName}>START DATE</Text>
-                        <DatePicker
-                            cancelBtnText="Cancel"
-                            confirmBtnText="Confirm"
-                            customStyles={{
-                                dateIcon: {
-                                    position: 'absolute',
-                                    left: 10,
-                                    top: 4,
-                                    marginLeft: 0
-                                },
-                                dateInput: {
-                                    marginLeft: 60,
-                                    height:30
-                                }
-                            }}
-                            date={startDate}
-                            onDateChange={(time) => setStartDate(time)}
-                            placeholder="Select date"
-                            style={{width: 300}}
-                        />      
+                        <TouchableOpacity style={GlobalStyles.textInput} onPress={() => setActivePicker('startDate')}>
+                            <Text style={{ color: startDate ? '#000' : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                                {startDate || 'Select date'}
+                            </Text>
+                        </TouchableOpacity>
 
                         <Text style={GlobalStyles.inputHeaderName}>END DATE</Text>
-                        <DatePicker
-                            cancelBtnText="Cancel"
-                            confirmBtnText="Confirm"
-                            customStyles={{
-                                dateIcon: {
-                                    position: 'absolute',
-                                    left: 10,
-                                    top: 4,
-                                    marginLeft: 0
-                                },
-                                dateInput: {
-                                    marginLeft: 60,
-                                    height:30
-                                }
-                            }}
-                            date={endDate}
-                            onDateChange={(time) => setEndDate(time)}
-                            placeholder="Select date"
-                            style={{width: 300}}
-                        /> 
+                        <TouchableOpacity style={GlobalStyles.textInput} onPress={() => setActivePicker('endDate')}>
+                            <Text style={{ color: endDate ? '#000' : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                                {endDate || 'Select date'}
+                            </Text>
+                        </TouchableOpacity>
                     </>
                 }
+                {activePicker && (
+                    <DateTimePicker
+                        value={activePicker === 'startDate' ? (startDate ? new Date(startDate) : new Date()) : (endDate ? new Date(endDate) : new Date())}
+                        mode="date"
+                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                        onChange={onChangeDate}
+                    />
+                )}
+                {Platform.OS === 'ios' && activePicker && (
+                    <TouchableOpacity onPress={() => setActivePicker(null)} style={{ alignSelf: 'flex-end', marginBottom: moderateScale(8) }}>
+                        <Text style={GlobalStyles.seeMoreButtonText}>Done</Text>
+                    </TouchableOpacity>
+                )}
                                    
             </View>
         );

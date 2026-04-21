@@ -64,10 +64,11 @@ const SplashScreen = ({ ...props }) => {
   };
 
   const isUserLoggedIn = () => {
-    if (isObjectEmpty(user))
+    if (isObjectEmpty(user)) {
       navigation.replace(showIntroScreen ? "AppIntro" : "Landing");
-    else navigation.replace(showIntroScreen ? "AppIntro" : "Landing");
-    // else checkForceUpgrade();
+    } else {
+      checkForceUpgrade();
+    }
   };
 
   const checkForceUpgrade = () => {
@@ -84,9 +85,10 @@ const SplashScreen = ({ ...props }) => {
         } = res;
         console.log('check app upgrade response 75',res);
         updateAppUpgradeInfo(data);
-        if (isForceUpgradable)
-          navigation.replace("ForceUpgrade", { redirectUrl: redirectUrl });
-        else checkNavigation();
+        // if (isForceUpgradable)
+        //   navigation.replace("ForceUpgrade", { redirectUrl: redirectUrl });
+        // else 
+        checkNavigation();
       })
       .catch(() => {
         const data = { isForceUpgradable: 0, isLatest: 1 };

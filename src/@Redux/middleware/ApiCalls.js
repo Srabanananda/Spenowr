@@ -4,6 +4,10 @@ const promiseMiddleware = () => {
         const { promise, type, ...rest } = action;
     
         if (!promise) return next(action);
+        if (typeof promise.then !== 'function') {
+            console.warn('ApiCalls middleware: action.promise is not a thenable', type);
+            return next(action);
+        }
         const SUCCESS = type + '_SUCCESS';
         const REQUEST = type + '_REQUEST';
         const FAILURE = type + '_FAILURE';

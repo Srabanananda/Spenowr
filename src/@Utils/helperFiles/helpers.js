@@ -40,10 +40,16 @@ export const getKeyByValue = (obj,value) => {
     return Object.keys(obj).filter(k => obj[k]);
 };
 
-export const removeFromArray = (array,value) => {
+export const removeFromArray = (array, value) => {
+    if (!Array.isArray(array)) {
+        return [];
+    }
     const index = array.indexOf(value);
+    if (index < 0) {
+        return [...array];
+    }
     const tempArr = [...array];
-    tempArr.splice(index,1);
+    tempArr.splice(index, 1);
     return tempArr;
 };
 
@@ -81,39 +87,50 @@ export const isValidHtml = (string) => {
 }; 
 
 export const ForceUpdate = () => {
-    VersionCheck.needUpdate().then(async res => {
-        console.log(res.isNeeded); 
-           // true
-        if (res.isNeeded) {
-            console.log('response : ', JSON.stringify(res));
-            Alert.alert(
-                "New version available",
-                "Hurray! A new version of the app is available. We recommend upgrading the app to the latest version to get new features and stability.",
-                [
-                    { text: "Exit", style: "cancel", onPress: ()=>{
-                        BackHandler.exitApp();
-                        return false;
-                    }},
-                    {
-                        text: "Upgrade",
-                        onPress: () => {
-                            Linking.openURL(res.storeUrl);
-                            return false;
-                        } // open store if update is needed.,
-                    },
-                ]
-            );
-        } else {
-            console.log('response : no need any update!');
-            return true
-        }
-    });
-}
+    VersionCheck.needUpdate()
+        .then(async (res) => {
+            console.log(res.isNeeded);
+            if (res.isNeeded) {
+                console.log('response : ', JSON.stringify(res));
+                const storeUrl = res.storeUrl || '';
+                Alert.alert(
+                    'New version available',
+                    'Hurray! A new version of the app is available. We recommend upgrading the app to the latest version to get new features and stability.',
+                    [
+                        {
+                            text: 'Exit',
+                            style: 'cancel',
+                            onPress: () => {
+                                BackHandler.exitApp();
+                                return false;
+                            },
+                        },
+                        {
+                            text: 'Upgrade',
+                            onPress: () => {
+                                if (storeUrl) {
+                                    Linking.openURL(storeUrl).catch(() => {});
+                                }
+                                return false;
+                            },
+                        },
+                    ],
+                );
+            } else {
+                console.log('response : no need any update!');
+            }
+        })
+        .catch((err) => {
+            console.log('VersionCheck.needUpdate failed:', err?.message ?? err);
+        });
+};
 
-export const calculatePrice=(arr=[])=>{
-
-    return arr.reduce((total, product) => total + parseInt(product.cart_original_price), 0);
-}
+export const calculatePrice = (arr = []) => {
+    return arr.reduce((total, product) => {
+        const n = parseInt(String(product?.cart_original_price ?? 0), 10);
+        return total + (Number.isFinite(n) ? n : 0);
+    }, 0);
+};
 export const  convertKeysToCamelCase=(obj)=>{
     if (obj !== null && typeof obj === 'object') {
       if (Array.isArray(obj)) {

@@ -18,7 +18,6 @@ import { addServices, updateService, getTutorsList } from '../../../../../../@En
 import * as userActions from '@Redux/actions/userActions';
 import PointShowCase from '@Spoints/PointShowCase';
 import { useDispatch } from 'react-redux';
-import DatePicker from 'react-native-datepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import Card from './SelectType/Card';
 import { tagValidator } from '../../../../../../@Utils/helperFiles/helpers';

@@ -89,22 +89,31 @@ const ContestDetailsScreen = ({...props}) =>{
         );
     };
 
-    const ErrorController = (children) =>{
-        return(
-            <ErrorBoundary FallbackComponent={FallBackUI} >
-                {children}
-            </ErrorBoundary>
+    const renderSelectedTab = () => {
+        const wrap = (node) => (
+            <ErrorBoundary FallbackComponent={FallBackUI}>{node}</ErrorBoundary>
         );
-    };
-
-    const renderSelectedTab = () =>{
         switch (selectedTab) {
         case Tabs[0].name:
-            return ErrorController(<Info Status={Status} contestDetails = {contestDetails} />);
+            return wrap(<Info Status={Status} contestDetails={contestDetails} />);
         case Tabs[1].name:
-            return ErrorController(<Participants Status={Status} contestDetails = {contestDetails} participantList = {participants} />);
+            return wrap(
+                <Participants
+                    Status={Status}
+                    contestDetails={contestDetails}
+                    participantList={participants}
+                />,
+            );
         case Tabs[2].name:
-            return ErrorController(<Winners Status={Status} contestDetails = {contestDetails} winnerList = {winners} />);
+            return wrap(
+                <Winners
+                    Status={Status}
+                    contestDetails={contestDetails}
+                    winnerList={winners}
+                />,
+            );
+        default:
+            return null;
         }
     };
 

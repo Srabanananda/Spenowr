@@ -177,91 +177,131 @@ const CartItem = ({ ...props }) => {
   };
 
   return (
-    <View
-      style={[
-        GlobalStyles.primaryCard,
-        styles.containerWrapper,
-        containerStyles,
-      ]}
-    >
-      <TouchableOpacity
-        onPress={() => checkNavigation()}
-        style={styles.imageBox}
-      >
-        {getDisplayImage()}
-      </TouchableOpacity>
-      <View style={styles.detailWrapper}>
-        <Text numberOfLines={1} style={styles.titleText}>
-          {Capitalize(title)}
-        </Text>
-        <Text numberOfLines={1} style={styles.sellerText}>
-          By {seller_name} ({product_type ? Capitalize(product_type) : ""})
-        </Text>
-        {isInactive ? (
-          <Text numberOfLines={1} style={styles.qtyText2}>
-            Quantity: {quantity}
-          </Text>
-        ) : null}
-        <View style={styles.priceBox}>
-          <Text style={styles.productPrice}>
-            {getCurrency(JSON.stringify(currency))}
-            {product_type === "service"
-              ? original_price
-              : cart_product_price || product_price}
-          </Text>
-          {cart_original_price && off && product_type !== "service" ? (
-            <Text style={styles.originalPrice}>
-              {getCurrency(JSON.stringify(currency))}
-              {cart_original_price}{" "}
-            </Text>
-          ) : null}
-        </View>
-        {tracking_id ? (
-          <Text style={styles.sellerText}>Tracking ID : {tracking_id}</Text>
-        ) : null}
-        {courier_info ? (
-          <Text style={styles.sellerText}>
-            Shipping Partner : {courier_info}
-          </Text>
-        ) : null}
-        {delhivery_status ? (
-          <Text style={styles.sellerText}>{getDeliveryInfo()}</Text>
-        ) : null}
-        {off && product_type !== "service" ? (
-          <View style={styles.offView}>
-            <Text style={styles.textOff}>{`${off}% off`}</Text>
-          </View>
-        ) : null}
-        {isInactive || product_type === "service" ? null : (
-          <View style={styles.actionWrapper}>
-            <TouchableOpacity
-              onPress={() => onAddRemove("remove")}
-              style={styles.actionButton}
-            >
-              <Icon color={"#fff"} name={"minus"} />
-            </TouchableOpacity>
-            <View style={styles.qtyBox}>
-              <Text style={styles.qtyText}>{quantity}</Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => onAddRemove("add")}
-              style={styles.actionButton}
-            >
-              <Icon color={"#fff"} name={"plus"} />
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-      {isInactive ? null : (
-        <TouchableOpacity
-          onPress={() => onRemove()}
-          style={styles.removeContainer}
-        >
-          <Icon color={APP_PINK_COLOR} name={"trash"} size={16} />
+    <View style={[GlobalStyles.primaryCard, styles.containerWrapper, containerStyles]}>
+        <TouchableOpacity onPress={() => checkNavigation()} style={styles.imageBox}>
+            {getDisplayImage()}
         </TouchableOpacity>
-      )}
+        <View style={styles.detailWrapper}>
+            <Text numberOfLines={1} style={styles.titleText}>{Capitalize(title)}</Text>
+            <Text numberOfLines={1} style={styles.sellerText}>By {seller_name} ({product_type ? Capitalize(product_type) : ''})</Text>
+            {isInactive ? <Text numberOfLines={1} style={styles.qtyText2}>Quantity: {quantity}</Text> : null}
+            <View style={styles.priceBox}>
+                <Text style={styles.productPrice}>{getCurrency(JSON.stringify(currency))}{product_type === 'service' ? original_price : (cart_product_price || product_price)}</Text>
+                {cart_original_price && off && product_type !== 'service' ? <Text style={styles.originalPrice}>{getCurrency(JSON.stringify(currency))}{cart_original_price} </Text> : null}
+            </View>
+            {tracking_id ? <Text style={styles.sellerText}>Tracking ID : {tracking_id}</Text> : null}
+            {courier_info ? <Text style={styles.sellerText}>Shipping Partner : {courier_info}</Text> : null}
+            {delhivery_status ? <Text style={styles.sellerText}>{getDeliveryInfo()}</Text> : null}
+            {off && product_type !== 'service' ? <View style={styles.offView}><Text style={styles.textOff}>{`${off}% off`}</Text></View> : null}
+            {
+                (isInactive || product_type === 'service') ? null :
+                    <View style={styles.actionWrapper}>
+                        <TouchableOpacity onPress={() => onAddRemove('remove')} style={styles.actionButton}>
+                            <Icon color={'#fff'} name={'minus'} />
+                        </TouchableOpacity>
+                        <View style={styles.qtyBox}>
+                            <Text style={styles.qtyText}>{quantity}</Text>
+                        </View>
+                        <TouchableOpacity onPress={() => onAddRemove('add')} style={styles.actionButton}>
+                            <Icon color={'#fff'} name={'plus'} />
+                        </TouchableOpacity>
+                    </View>
+            }
+        </View>
+        {
+            isInactive ? null :
+                <TouchableOpacity onPress={() => onRemove()} style={styles.removeContainer}>
+                    <Icon color={APP_PINK_COLOR} name={'trash'} size={16} />
+                </TouchableOpacity>
+        }
     </View>
-  );
+);
+  // return (
+  //   <View
+  //     style={[
+  //       GlobalStyles.primaryCard,
+  //       styles.containerWrapper,
+  //       containerStyles,
+  //     ]}
+  //   >
+  //     <TouchableOpacity
+  //       onPress={() => checkNavigation()}
+  //       style={styles.imageBox}
+  //     >
+  //       {getDisplayImage()}
+  //     </TouchableOpacity>
+  //     <View style={styles.detailWrapper}>
+  //       <Text numberOfLines={1} style={styles.titleText}>
+  //         {Capitalize(title)}
+  //       </Text>
+  //       <Text numberOfLines={1} style={styles.sellerText}>
+  //         By {seller_name} ({product_type ? Capitalize(product_type) : ""})
+  //       </Text>
+  //       {isInactive ? (
+  //         <Text numberOfLines={1} style={styles.qtyText2}>
+  //           Quantity: {quantity}
+  //         </Text>
+  //       ) : null}
+  //       <View style={styles.priceBox}>
+  //         <Text style={styles.productPrice}>
+  //           {getCurrency(JSON.stringify(currency))}
+  //           {product_type === "service"
+  //             ? original_price
+  //             : cart_product_price || product_price}
+  //         </Text>
+  //         {cart_original_price && off && product_type !== "service" ? (
+  //           <Text style={styles.originalPrice}>
+  //             {getCurrency(JSON.stringify(currency))}
+  //             {cart_original_price}{" "}
+  //           </Text>
+  //         ) : null}
+  //       </View>
+  //       {tracking_id ? (
+  //         <Text style={styles.sellerText}>Tracking ID : {tracking_id}</Text>
+  //       ) : null}
+  //       {courier_info ? (
+  //         <Text style={styles.sellerText}>
+  //           Shipping Partner : {courier_info}
+  //         </Text>
+  //       ) : null}
+  //       {delhivery_status ? (
+  //         <Text style={styles.sellerText}>{getDeliveryInfo()}</Text>
+  //       ) : null}
+  //       {off && product_type !== "service" ? (
+  //         <View style={styles.offView}>
+  //           <Text style={styles.textOff}>{`${off}% off`}</Text>
+  //         </View>
+  //       ) : null}
+  //       {isInactive || product_type === "service" ? null : (
+  //         <View style={styles.actionWrapper}>
+  //           <TouchableOpacity
+  //             onPress={() => onAddRemove("remove")}
+  //             style={styles.actionButton}
+  //           >
+  //             <Icon color={"#fff"} name={"minus"} />
+  //           </TouchableOpacity>
+  //           <View style={styles.qtyBox}>
+  //             <Text style={styles.qtyText}>{quantity}</Text>
+  //           </View>
+  //           <TouchableOpacity
+  //             onPress={() => onAddRemove("add")}
+  //             style={styles.actionButton}
+  //           >
+  //             <Icon color={"#fff"} name={"plus"} />
+  //           </TouchableOpacity>
+  //         </View>
+  //       )}
+  //     </View>
+  //     {isInactive ? null : (
+  //       <TouchableOpacity
+  //         onPress={() => onRemove()}
+  //         style={styles.removeContainer}
+  //       >
+  //         <Icon color={APP_PINK_COLOR} name={"trash"} size={16} />
+  //       </TouchableOpacity>
+  //     )}
+  //   </View>
+  // );
 };
 
 CartItem.propTypes = {
@@ -347,7 +387,7 @@ const style = (APP_PINK_COLOR, APP_THEME_COLOR, font_text_color) =>
     actionWrapper: {
       flexDirection: "row",
       alignItems: "center",
-      position: "absolute",
+      marginTop: moderateScale(5),
       bottom: 0,
     },
     actionButton: {

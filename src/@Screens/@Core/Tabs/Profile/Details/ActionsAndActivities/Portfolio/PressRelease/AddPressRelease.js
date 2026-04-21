@@ -14,7 +14,7 @@ import DefaultButton from '../../../../../../../../@GlobalComponents/DefaultButt
 import { addArtistPressRelease,editArtistPressRelease } from '../../../../../../../../@Endpoints/Core/Tabs/MyAccount';
 import { GlobalStyles } from '../../../../../../../../@GlobalStyles';
 import SelectImage from '../../../../../../../../@GlobalComponents/SelectImage';
-import DatePicker from 'react-native-datepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { connect } from 'react-redux';
 import { pickImage } from '../../../../../../../../@Utils/helperFiles/ImagePicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,6 +30,17 @@ const AddPressRelease = ({refreshData,showEdit=false,cardItem}) =>{
     const [altImgText, setAltImgText] = useState('');
     const [date, setDate] = useState('');
     const [selectedFile, setSelectedFile] = useState(null);
+    const [showDatePicker, setShowDatePicker] = useState(false);
+
+    const formatDate = (value) => {
+        if (!value) return '';
+        const d = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(d.getTime())) return '';
+        const yyyy = d.getFullYear();
+        const mm = `${d.getMonth() + 1}`.padStart(2, '0');
+        const dd = `${d.getDate()}`.padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
 
     const resetData = () =>{
         setName('');
@@ -53,9 +64,15 @@ const AddPressRelease = ({refreshData,showEdit=false,cardItem}) =>{
             setDesc(description);
             setSelectedFile(reduced_press_image);
             setAltImgText(image_alt_text);
-            setDate(press_date);
+            setDate(formatDate(press_date));
         }
     },[cardItem]);
+
+    const onChangeDate = (_event, selectedDate) => {
+        if (Platform.OS === 'android') setShowDatePicker(false);
+        if (!selectedDate) return;
+        setDate(formatDate(selectedDate));
+    };
 
     const renderSelectedFile = () =>{
         if(selectedFile) 
@@ -186,28 +203,25 @@ const AddPressRelease = ({refreshData,showEdit=false,cardItem}) =>{
                         <Text style={styles.inputHeaderName}>PRESS RELEASE DATE
                             <Text style={styles.starColor}>*</Text>
                         </Text>
-                        <DatePicker
-                            cancelBtnText="Cancel"
-                            confirmBtnText="Confirm"
-                            customStyles={{
-                                dateIcon: {
-                                    position: 'absolute',
-                                    left: 10,
-                                    top: 4,
-                                    marginLeft: 0
-                                },
-                                dateInput: {
-                                    marginLeft: 60,
-                                    height:30
-                                }
-                            }}
-                            date={date}
-                            format="YYYY-MM-DD"
-                            mode="date"
-                            onDateChange={(date) => setDate(date)}
-                            placeholder="select date"
-                            style={{width: 200}}
-                        />
+                        <TouchableOpacity style={styles.textInput} onPress={() => setShowDatePicker(true)}>
+                            <Text style={{ color: date ? DARK_BLACK : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                                {date || 'Select date'}
+                            </Text>
+                        </TouchableOpacity>
+                        {showDatePicker && (
+                            <DateTimePicker
+                                value={date ? new Date(date) : new Date()}
+                                mode="date"
+                                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                                onChange={onChangeDate}
+                                maximumDate={new Date()}
+                            />
+                        )}
+                        {Platform.OS === 'ios' && showDatePicker && (
+                            <TouchableOpacity onPress={() => setShowDatePicker(false)} style={{ alignSelf: 'flex-end', marginBottom: moderateScale(8) }}>
+                                <Text style={{ color: APP_PINK_COLOR, fontWeight: 'bold' }}>Done</Text>
+                            </TouchableOpacity>
+                        )}
                         <Text style={styles.inputHeaderName}>IMAGE</Text>
                         {renderSelectedFile()}
 

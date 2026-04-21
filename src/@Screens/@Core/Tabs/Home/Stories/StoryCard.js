@@ -2,7 +2,7 @@
  *  Created By @name Sukumar_Abhijeet
  */
 import React from 'react';
-import {TouchableOpacity,Text,View} from 'react-native';
+import {TouchableOpacity,Text,View, Image} from 'react-native';
 import Config from '@Config/default';
 import styles from './styles';
 import PropTypes from 'prop-types';
@@ -51,10 +51,10 @@ const StoryCard = ({story, yAxisAnimatedValue, HEADER_HEIGHT}) =>{
 
     const animatedStyles = useAnimatedStyle(() => {
         return {
-            // transform:[
-            //     {scale:scaleEffect}
-            // ],
-            // borderRadius : radius
+            transform:[
+                {scale:scaleEffect}
+            ],
+            borderRadius : 100
         };
     });
 

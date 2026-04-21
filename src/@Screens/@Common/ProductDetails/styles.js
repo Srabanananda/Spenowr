@@ -24,6 +24,10 @@ const styles = StyleSheet.create({
         marginTop:moderateScale(10),
         paddingLeft:moderateScale(10),
     },
+    similarArtworkWrapper:{
+        padding:moderateScale(10),
+        flex:1
+    },
     titleText:{
         fontSize:moderateScale(20),
         fontWeight:'bold',

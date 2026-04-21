@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
         alignSelf: 'stretch',
         minHeight: moderateScale(300),
         padding: moderateScale(10),
-        borderRadius: moderateScale(10),
+        // borderRadius: moderateScale(10),
     },
     headerContainer:{
         width: '94%',
@@ -99,13 +99,15 @@ export const styles = StyleSheet.create({
         marginVertical: moderateScale(10)
     },
     productCardWrapper:{
-        width: '88%',
-        aspectRatio: 1,
-        backgroundColor: '#fff',
-        borderRadius: moderateScale(6),
-        overflow: 'hidden',
-        justifyContent: 'center',
-        alignItems: 'center'
+        width:moderateScale(160),
+        height:moderateScale(160),
+        backgroundColor:'#fff',
+        borderRadius:moderateScale(6),
+        overflow:'hidden',
+        marginBottom:moderateScale(2),
+        justifyContent:'center',
+        alignItems:'center',
+        padding:moderateScale(4)
     },
     productImage: {
         width: '100%',
@@ -121,9 +123,9 @@ export const styles = StyleSheet.create({
     titleHead:{
         fontWeight:'bold',
         color:'#000',
-        marginTop:moderateScale(5),
-        maxWidth: '93%',
-        alignSelf: 'stretch'
+        // marginTop:moderateScale(5),
+        maxWidth:moderateScale(140),
+        // alignSelf: 'stretch'
     },
     catSubcat:{
         flexDirection:'row'

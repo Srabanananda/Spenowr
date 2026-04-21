@@ -19,7 +19,7 @@ import { addServices, updateService, getTutorsList } from '../../../../../../../
 import * as userActions from '@Redux/actions/userActions';
 import PointShowCase from '@Spoints/PointShowCase';
 import { useDispatch } from 'react-redux';
-import DatePicker from 'react-native-datepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import Card from './SelectType/Card';
 import { tagValidator } from '../../../../../../../../@Utils/helperFiles/helpers';
 import { pickImage } from '../../../../../../../../@Utils/helperFiles/ImagePicker';
@@ -76,6 +76,7 @@ const AddServiceScreen = ({...props}) =>{
     const [earned, setEarned] = useState(0);
     const [total, setTotal] = useState(0);
     const [tag, setTag] = useState('');
+    const [showNextBatchPicker, setShowNextBatchPicker] = useState(false);
 
     useEffect(()=>{
         dispatch(userActions.updatePointShowCase(false));
@@ -530,28 +531,31 @@ const AddServiceScreen = ({...props}) =>{
                     (
                         <>
                             <Text style={GlobalStyles.inputHeaderName}>NEXT BATCH</Text>
-                            <DatePicker
-                                cancelBtnText="Cancel"
-                                confirmBtnText="Confirm"
-                                customStyles={{
-                                    dateIcon: {
-                                        position: 'absolute',
-                                        left: 10,
-                                        top: 4,
-                                        marginLeft: 0
-                                    },
-                                    dateInput: {
-                                        marginLeft: 60,
-                                        height:30
-                                    }
-                                }}
-                                date={nextBatchInput}
-                                format="YYYY-MM-DD"
-                                mode="date"
-                                onDateChange={(date) => setNextBatchInput(date)}
-                                placeholder="select date"
-                                style={{width: 200}}
-                            />
+                            <TouchableOpacity style={GlobalStyles.textInput} onPress={() => setShowNextBatchPicker(true)}>
+                                <Text style={{ color: nextBatchInput ? '#000' : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                                    {nextBatchInput || 'Select date'}
+                                </Text>
+                            </TouchableOpacity>
+                            {showNextBatchPicker && (
+                                <DateTimePicker
+                                    value={nextBatchInput ? new Date(nextBatchInput) : new Date()}
+                                    mode="date"
+                                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                                    onChange={(_event, selectedDate) => {
+                                        if (Platform.OS === 'android') setShowNextBatchPicker(false);
+                                        if (!selectedDate) return;
+                                        const yyyy = selectedDate.getFullYear();
+                                        const mm = `${selectedDate.getMonth() + 1}`.padStart(2, '0');
+                                        const dd = `${selectedDate.getDate()}`.padStart(2, '0');
+                                        setNextBatchInput(`${yyyy}-${mm}-${dd}`);
+                                    }}
+                                />
+                            )}
+                            {Platform.OS === 'ios' && showNextBatchPicker && (
+                                <TouchableOpacity onPress={() => setShowNextBatchPicker(false)} style={{ alignSelf: 'flex-end', marginBottom: moderateScale(8) }}>
+                                    <Text style={GlobalStyles.seeMoreButtonText}>Done</Text>
+                                </TouchableOpacity>
+                            )}
                         </>
                     )
                 }

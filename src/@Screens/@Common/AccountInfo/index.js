@@ -11,7 +11,7 @@ import { getAccountType } from '../../@Core/Tabs/Profile/Details/InfoCard';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import GLOBALJSON from '@Assets/JsonFiles/global.json';
-import DatePicker from 'react-native-datepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import Toast from 'react-native-simple-toast';
 import styles from './styles';
 import { moderateScale } from 'react-native-size-matters';
@@ -67,6 +67,7 @@ const AccountInfoScreen = ({...props}) =>{
     const [selectedDob, setSelectedDob] = useState(date_of_birth);
     const [selectedGender, setSelectedGender] = useState(gender === '1'  ? 'Male' : gender === '2' ?  'Female' : '');
     const [loader,setLoader] = useState(false);
+    const [showDobPicker, setShowDobPicker] = useState(false);
 
     const currentPlan = usePlan(subscription_plan);
     const expiryDate = moment(subscription_last_date).format('MMMM Do YYYY') === 'Invalid date' ? '' : `Expires on : ${moment(subscription_last_date).format('MMMM Do YYYY')}`  ; 
@@ -98,6 +99,22 @@ const AccountInfoScreen = ({...props}) =>{
         const val = COUNTRY_LIST.find((x)=>x.value === selected);
         if(val)
             setStates(val.state_list);
+    };
+
+    const formatDate = (value) => {
+        if (!value) return '';
+        const d = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(d.getTime())) return '';
+        const yyyy = d.getFullYear();
+        const mm = `${d.getMonth() + 1}`.padStart(2, '0');
+        const dd = `${d.getDate()}`.padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const onChangeDob = (_event, selectedDate) => {
+        if (Platform.OS === 'android') setShowDobPicker(false);
+        if (!selectedDate) return;
+        setSelectedDob(formatDate(selectedDate));
     };
 
     const renderEachDetail = (item,index) =>{
@@ -202,28 +219,25 @@ const AccountInfoScreen = ({...props}) =>{
                 <Text style={GlobalStyles.inputHeaderName}>DATE OF BIRTH
                     <Text style={GlobalStyles.starColor}> *</Text>
                 </Text>
-                <DatePicker
-                    cancelBtnText="Cancel"
-                    confirmBtnText="Confirm"
-                    customStyles={{
-                        dateIcon: {
-                            position: 'absolute',
-                            left: 10,
-                            top: 4,
-                            marginLeft: 0
-                        },
-                        dateInput: {
-                            marginLeft: 60,
-                            height:30
-                        }
-                    }}
-                    date={selectedDob}
-                    format="YYYY-MM-DD"
-                    mode="date"
-                    onDateChange={(date) => setSelectedDob(date)}
-                    placeholder="select date"
-                    style={{width: 200}}
-                />
+                <TouchableOpacity style={GlobalStyles.textInput} onPress={() => setShowDobPicker(true)}>
+                    <Text style={{ color: selectedDob ? '#000' : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                        {selectedDob || 'Select date'}
+                    </Text>
+                </TouchableOpacity>
+                {showDobPicker && (
+                    <DateTimePicker
+                        value={selectedDob ? new Date(selectedDob) : new Date()}
+                        mode="date"
+                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                        onChange={onChangeDob}
+                        maximumDate={new Date()}
+                    />
+                )}
+                {Platform.OS === 'ios' && showDobPicker && (
+                    <TouchableOpacity onPress={() => setShowDobPicker(false)} style={{ alignSelf: 'flex-end', marginBottom: moderateScale(8) }}>
+                        <Text style={GlobalStyles.seeMoreButtonText}>Done</Text>
+                    </TouchableOpacity>
+                )}
                 <Text style={GlobalStyles.inputHeaderName}>COUNTRY
                     <Text style={GlobalStyles.starColor}> *</Text>
                 </Text>

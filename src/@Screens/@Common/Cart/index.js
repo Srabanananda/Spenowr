@@ -84,6 +84,7 @@ const CartScreen = ({ ...props }) => {
         }
         showsVerticalScrollIndicator={false}
       >
+
         <View style={styles.container}>
           {addtocart.map((item, i) => (
             <CartItem

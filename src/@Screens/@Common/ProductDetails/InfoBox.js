@@ -39,24 +39,24 @@ const InfoBox = ({ pDetails, ...props }) => {
     const checkNav = () => navigation.push('PublicProfile', { slug: seller_Slug_url });
 
     const {
-        product_sku, title, description,
-        product_height, product_depth,
-        product_weight, product_width,
+        product_sku= '', title= '', description= '',
+        product_height= '', product_depth= '',
+        product_weight= '', product_width= '',
         subcategory_id, category_id,
         // original_price,discount_price,
-        available_quantity,
+        available_quantity= 0,
         exchange_returns = '',
         care_instruction = '',
         shping_info = '',
         // currency,
         shipping_cost,
-        varianceEnabled,
+        varianceEnabled= 0,
         variant_label,
-        reduced_primary_image,
-        reduced_secondary_image1,
-        reduced_secondary_image2,
-        reduced_secondary_image3,
-        reduced_secondary_image4
+        reduced_primary_image= '',
+        reduced_secondary_image1= '',
+        reduced_secondary_image2= '',
+        reduced_secondary_image3= '',
+        reduced_secondary_image4= '',   
 
     } = singleproduct;
     const { currency, original_price, discount_price } = pDetails;
@@ -64,11 +64,8 @@ const InfoBox = ({ pDetails, ...props }) => {
     const subCategory = GetSubCatValue(category_id, subcategory_id);
 
     console.log('====================================');
-    console.log('variant_datavariant_data50', singleproduct?.variant_data);
-    console.log('====================================');
-
-    console.log('====================================');
-    console.log('singleproductsingleproduct', singleproduct);
+    console.log('category => ', category_id);
+    console.log('subCategory => ', subcategory_id);
     console.log('====================================');
 
     const [variantData, setVariantData] = useState([]);
@@ -230,7 +227,7 @@ const InfoBox = ({ pDetails, ...props }) => {
                         : null
                     }
 
-                    <FormHeader headerText={'Details'} />
+                    {/* <FormHeader headerText={'Details'} /> */}
                     <View style={{ padding: moderateScale(10) }}>
                         <Text style={[styles.subText, { marginBottom: moderateScale(8) }]}>{description}</Text>
                         {product_height ?

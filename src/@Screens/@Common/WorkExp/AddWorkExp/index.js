@@ -6,7 +6,7 @@ import { ScrollView, Text, View, TextInput, TouchableOpacity, Image, Platform } 
 import DefaultHeader from '@GlobalComponents/DefaultHeader';
 import { GlobalStyles } from '../../../../@GlobalStyles';
 import { moderateScale } from 'react-native-size-matters';
-import DatePicker from 'react-native-datepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import DefaultButton from '../../../../@GlobalComponents/DefaultButton';
 import Toast from 'react-native-simple-toast';
 import moment from 'moment';
@@ -35,6 +35,25 @@ const AddWorkExpScreen = ({...props}: WorkExpScreenProps) =>{
     const EditData = route.params ? route.params.EditData : null;
  
     const [loader, setLoader] = useState(false);
+    const [activePicker, setActivePicker] = useState(null);
+
+    const formatDate = (value) => {
+        if (!value) return '';
+        const d = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(d.getTime())) return '';
+        const yyyy = d.getFullYear();
+        const mm = `${d.getMonth() + 1}`.padStart(2, '0');
+        const dd = `${d.getDate()}`.padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const onChangeDate = (_event, selectedDate) => {
+        if (Platform.OS === 'android') setActivePicker(null);
+        if (!selectedDate || !activePicker) return;
+        const formatted = formatDate(selectedDate);
+        if (activePicker === 'startDate') formik.handleChange({ target: { name: 'startDate', value: formatted }});
+        if (activePicker === 'endDate') formik.handleChange({ target: { name: 'endDate', value: formatted }});
+    };
 
     const VerificationScheme = Yup.object().shape({
         title: Yup.string()
@@ -224,26 +243,11 @@ const AddWorkExpScreen = ({...props}: WorkExpScreenProps) =>{
                     <Text style={GlobalStyles.starColor}>*</Text>
                 </Text>
  
-                <DatePicker
-                    cancelBtnText="Cancel"
-                    confirmBtnText="Confirm"
-                    customStyles={{
-                        dateIcon: {
-                            position: 'absolute',
-                            left: 10,
-                            top: 4,
-                            marginLeft: 0
-                        },
-                        dateInput: {
-                            marginLeft: 60,
-                            height:30
-                        }
-                    }}
-                    date={formik.values.startDate}
-                    onDateChange={(time)=>formik.handleChange({ target: { name: 'startDate', value: time }})}
-                    placeholder="Select date"
-                    style={{width: 300}}
-                />  
+                <TouchableOpacity style={GlobalStyles.textInput} onPress={() => setActivePicker('startDate')}>
+                    <Text style={{ color: formik.values.startDate ? '#000' : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                        {formik.values.startDate || 'Select date'}
+                    </Text>
+                </TouchableOpacity>
                 {formik.errors.startDate && formik.touched.startDate ? <Text style={GlobalStyles.required}>*Required</Text> : <></>}
 
                 {
@@ -253,28 +257,27 @@ const AddWorkExpScreen = ({...props}: WorkExpScreenProps) =>{
                             <Text style={GlobalStyles.starColor}>*</Text>
                         </Text>
  
-                        <DatePicker
-                            cancelBtnText="Cancel"
-                            confirmBtnText="Confirm"
-                            customStyles={{
-                                dateIcon: {
-                                    position: 'absolute',
-                                    left: 10,
-                                    top: 4,
-                                    marginLeft: 0
-                                },
-                                dateInput: {
-                                    marginLeft: 60,
-                                    height:30
-                                }
-                            }}
-                            date={formik.values.endDate}
-                            onDateChange={(time)=>formik.handleChange({ target: { name: 'endDate', value: time }})}
-                            placeholder="Select date"
-                            style={{width: 300}}
-                        />  
+                        <TouchableOpacity style={GlobalStyles.textInput} onPress={() => setActivePicker('endDate')}>
+                            <Text style={{ color: formik.values.endDate ? '#000' : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                                {formik.values.endDate || 'Select date'}
+                            </Text>
+                        </TouchableOpacity>
                     </>
                 }
+                {activePicker && (
+                    <DateTimePicker
+                        value={formik.values[activePicker] ? new Date(formik.values[activePicker]) : new Date()}
+                        mode="date"
+                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                        onChange={onChangeDate}
+                        maximumDate={new Date()}
+                    />
+                )}
+                {Platform.OS === 'ios' && activePicker && (
+                    <TouchableOpacity onPress={() => setActivePicker(null)} style={{ alignSelf: 'flex-end', marginBottom: moderateScale(8) }}>
+                        <Text style={GlobalStyles.seeMoreButtonText}>Done</Text>
+                    </TouchableOpacity>
+                )}
 
                
                

@@ -395,7 +395,6 @@ const Comments = ({ info, refreshCommentCount, refreshCount }) => {
                         returnKeyLabel={'done'}
                         style={styles.inputBox}
                         value={liveComment}
-
                     />
                     <TouchableOpacity onPress={() => addComment()} style={styles.sendButton}>
                         {commentLoader && <ActivityIndicator color={'#fff'} size={'small'} />}

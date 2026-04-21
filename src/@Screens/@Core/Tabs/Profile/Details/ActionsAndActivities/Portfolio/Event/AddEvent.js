@@ -14,7 +14,7 @@ import DefaultButton from '../../../../../../../../@GlobalComponents/DefaultButt
 import { addArtistEvent,editArtistEvent } from '../../../../../../../../@Endpoints/Core/Tabs/MyAccount';
 import { GlobalStyles } from '../../../../../../../../@GlobalStyles';
 import SelectImage from '../../../../../../../../@GlobalComponents/SelectImage';
-import DatePicker from 'react-native-datepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { pickImage } from '../../../../../../../../@Utils/helperFiles/ImagePicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -36,6 +36,7 @@ const AddEvent = ({refreshData,showEdit=false,cardItem}) =>{
     const [endTime, setEndTime] = useState('');
     const [date, setDate] = useState('');
     const [selectedFile, setSelectedFile] = useState(null);
+    const [activePicker, setActivePicker] = useState(null);
 
     useEffect(()=>{
         if(cardItem)
@@ -66,6 +67,33 @@ const AddEvent = ({refreshData,showEdit=false,cardItem}) =>{
             setDate(mob_event_date);
         }
     },[cardItem]);
+
+    const formatDate = (value) => {
+        if (!value) return '';
+        const d = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(d.getTime())) return '';
+        const yyyy = d.getFullYear();
+        const mm = `${d.getMonth() + 1}`.padStart(2, '0');
+        const dd = `${d.getDate()}`.padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const formatTime = (value) => {
+        if (!value) return '';
+        const d = value instanceof Date ? value : new Date(`1970-01-01T${value}`);
+        if (Number.isNaN(d.getTime())) return '';
+        const hh = `${d.getHours()}`.padStart(2, '0');
+        const mm = `${d.getMinutes()}`.padStart(2, '0');
+        return `${hh}:${mm}`;
+    };
+
+    const onChangePicker = (_event, selectedValue) => {
+        if (Platform.OS === 'android') setActivePicker(null);
+        if (!selectedValue || !activePicker) return;
+        if (activePicker === 'eventDate') setDate(formatDate(selectedValue));
+        if (activePicker === 'startTime') setStartTime(formatTime(selectedValue));
+        if (activePicker === 'endTime') setEndTime(formatTime(selectedValue));
+    };
 
     const renderSelectedFile = () =>{
         if(selectedFile) 
@@ -237,83 +265,49 @@ const AddEvent = ({refreshData,showEdit=false,cardItem}) =>{
                         <Text style={styles.inputHeaderName}>EVENT DATE
                             <Text style={styles.starColor}>*</Text>
                         </Text>
-                        <DatePicker
-                            cancelBtnText="Cancel"
-                            confirmBtnText="Confirm"
-                            customStyles={{
-                                dateIcon: {
-                                    position: 'absolute',
-                                    left: 10,
-                                    top: 4,
-                                    marginLeft: 0
-                                },
-                                dateInput: {
-                                    marginLeft: 60,
-                                    height:30
-                                }
-                            }}
-                            date={date}
-                            format="YYYY-MM-DD"
-                            mode="date"
-                            onDateChange={(date) => setDate(date)}
-                            placeholder="select date"
-                            style={{width: 300}}
-                        />
+                        <TouchableOpacity style={styles.textInput} onPress={() => setActivePicker('eventDate')}>
+                            <Text style={{ color: date ? DARK_BLACK : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                                {date || 'Select date'}
+                            </Text>
+                        </TouchableOpacity>
                         
                         <Text style={styles.inputHeaderName}>EVENT START TIME 
                             <Text style={styles.starColor}>*</Text>
                         </Text>
 
-                        <DatePicker
-                            cancelBtnText="Cancel"
-                            confirmBtnText="Confirm"
-                            customStyles={{
-                                dateIcon: {
-                                    position: 'absolute',
-                                    left: 10,
-                                    top: 4,
-                                    marginLeft: 0
-                                },
-                                dateInput: {
-                                    marginLeft: 60,
-                                    height:30
-                                }
-                            }}
-                            date={startTime}
-                            format="HH:mm"
-                            is24Hour={true}
-                            mode="time"
-                            onDateChange={(time) => setStartTime(time)}
-                            placeholder="start time"
-                            style={{width: 300}}
-                        />
+                        <TouchableOpacity style={styles.textInput} onPress={() => setActivePicker('startTime')}>
+                            <Text style={{ color: startTime ? DARK_BLACK : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                                {startTime || 'Start time'}
+                            </Text>
+                        </TouchableOpacity>
                         <Text style={styles.inputHeaderName}>EVENT END TIME 
                             <Text style={styles.starColor}>*</Text>
                         </Text>
 
-                        <DatePicker
-                            cancelBtnText="Cancel"
-                            confirmBtnText="Confirm"
-                            customStyles={{
-                                dateIcon: {
-                                    position: 'absolute',
-                                    left: 10,
-                                    top: 4,
-                                    marginLeft: 0
-                                },
-                                dateInput: {
-                                    marginLeft: 60,
-                                    height:30
+                        <TouchableOpacity style={styles.textInput} onPress={() => setActivePicker('endTime')}>
+                            <Text style={{ color: endTime ? DARK_BLACK : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                                {endTime || 'End time'}
+                            </Text>
+                        </TouchableOpacity>
+                        {activePicker && (
+                            <DateTimePicker
+                                value={
+                                    activePicker === 'eventDate'
+                                        ? (date ? new Date(date) : new Date())
+                                        : new Date(`1970-01-01T${(activePicker === 'startTime' ? startTime : endTime) || '00:00'}`)
                                 }
-                            }}
-                            date={endTime}
-                            format="HH:mm"
-                            is24Hour={true}
-                            mode="time"
-                            onDateChange={(time) => setEndTime(time)}
-                            placeholder="end time"
-                            style={{width: 300}}
-                        />
+                                mode={activePicker === 'eventDate' ? 'date' : 'time'}
+                                is24Hour
+                                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                                onChange={onChangePicker}
+                                maximumDate={activePicker === 'eventDate' ? new Date() : undefined}
+                            />
+                        )}
+                        {Platform.OS === 'ios' && activePicker && (
+                            <TouchableOpacity onPress={() => setActivePicker(null)} style={{ alignSelf: 'flex-end', marginBottom: moderateScale(8) }}>
+                                <Text style={{ color: APP_PINK_COLOR, fontWeight: 'bold' }}>Done</Text>
+                            </TouchableOpacity>
+                        )}
                         <Text style={styles.inputHeaderName}>EVENT BANNER IMAGE</Text>
                         {renderSelectedFile()}
                         <DefaultButton buttonText={showEdit ? 'UPDATE' :'ADD'} onPress={()=>checkData()} showLoader={loader}  />

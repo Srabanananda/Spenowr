@@ -21,74 +21,64 @@ import Customize from './Customize';
 import { useCurrency } from '../../../@Context';
 import { useFocusEffect } from '@react-navigation/native';
 
-const ProductDetailsScreen = ({...props}) =>{
+const ProductDetailsScreen = ({ ...props }) => {
     const {
-        navigation,updateProductDetails,route,
+        navigation, updateProductDetails, route,
         productDetails
     } = props;
-    console.log('====================================');
-    console.log('propsprops29',props);
-    console.log('====================================');
-    const {productSlug} = route.params;
+    const { productSlug } = route.params;
     const [loader, setLoader] = useState(true);
     const [pDetails, setPDetails] = useState('');
     const { currency, setCurrency } = useCurrency();
 
-  
+
 
     useFocusEffect(
         React.useCallback(() => {
             callApi();
-
-            // Cleanup function if needed
-            return () => {
-                // Any cleanup if necessary
-            };
-        }, [currency, productSlug]) // Depend on mediaId and artworkSlug
+        }, [currency, productSlug])
     );
-    
+
     const callApi = () => {
         setLoader(true);
         getAProductDetails(currency, productSlug)
-            .then(res=>{
-                console.log('====================================');
-                console.log('res55',res);
+            .then(res => {
                 updateProductDetails(res.data);
                 setPDetails(res.data)
                 setLoader(false);
             })
-            .catch(()=>{
-                Toast.show('Oops Could not get Product Details',Toast.LONG);
-                setTimeout(()=>{navigation.goBack();},300);
+            .catch(() => {
+                Toast.show('Oops Could not get Product Details', Toast.LONG);
+                setTimeout(() => { navigation.goBack(); }, 300);
             });
     };
 
-    const getData = ()=>{
-        if(!loader)
+    const getData = () => {
+        if (!loader)
             return (
                 <ScrollView
                     refreshControl={
                         <RefreshControl
-                            onRefresh={callApi} 
+                            onRefresh={callApi}
                             title="Refreshing .."
                             titleColor={'#000'} />
                     } showsVerticalScrollIndicator={false}>
                     <View style={styles.container}>
-                        {/* <ImageSlides />  */}
-                        {/* <InfoBox pDetails={productDetails} /> */}
-                        {/* <AddReview id={productDetails.singleproduct.id} type={'product'} /> */}
+                        <ImageSlides />
+                        <InfoBox pDetails={productDetails} />
+                        <AddReview id={productDetails.singleproduct.id} type={'product'} />
                     </View>
-                    {/* <View style={styles.lowerContainer}>
+                    <View style={styles.lowerContainer}>
                         <RelatedProducts productDetails={productDetails} />
                         <RelatedProducts productDetails={productDetails} showHotDeals />
-                    </View> */}
+                    </View>
                 </ScrollView>
             );
         return <ScreenLoader text={'Fetching Product Details..'} />;
-        
+
     };
 
-    return(
+    return (
         <View style={{ flex: 1 }}>
             <ScrollView
                 refreshControl={
@@ -100,59 +90,58 @@ const ProductDetailsScreen = ({...props}) =>{
                 showsVerticalScrollIndicator={false}
                 nestedScrollEnabled={true}
             >
-            <DefaultHeader headerText={'Product Details'} inCart={true} showCurr={true} getSelectedCurrency={setCurrency}>
-                {!loader &&  <Customize />}
-            </DefaultHeader>
-        
-            {/* {getData()} */}
-            {/* {
-                loader ? null : 
-                    <View style={styles.buttonContainer}>
-                        <BuyNow customStyles={[styles.button,styles.button2]} productId={productDetails.singleproduct.id}>
-                            <Text style={styles.buyNow}>Buy Now</Text>
-                        </BuyNow>
-                        <View style={styles.button}>
-                            <AddToCart 
-                                buttonStyles={styles.button}  
-                                indicatorColor={'#FFF'} 
-                                isAddedToCart={productDetails.single_product_cart_val} 
-                                productId={productDetails.singleproduct.id} 
-                                textStyles={styles.addText}
-                            />
+                <DefaultHeader headerText={'Product Details'} inCart={true} showCurr={true} getSelectedCurrency={setCurrency}>
+                    {!loader && <Customize />}
+                </DefaultHeader>
+                {/* {getData()} */}
+                {/* {
+                    loader ? null :
+                        <View style={styles.buttonContainer}>
+                            <BuyNow customStyles={[styles.button, styles.button2]} productId={productDetails.singleproduct.id}>
+                                <Text style={styles.buyNow}>Buy Now</Text>
+                            </BuyNow>
+                            <View style={styles.button}>
+                                <AddToCart
+                                    buttonStyles={styles.button}
+                                    indicatorColor={'#FFF'}
+                                    isAddedToCart={productDetails.single_product_cart_val}
+                                    productId={productDetails.singleproduct.id}
+                                    textStyles={styles.addText}
+                                />
+                            </View>
                         </View>
-                    </View>
-            } */}
-        </ScrollView>
-        {!loader ?
-            
-            <InfoBox pDetails={productDetails} />
-            : 
-            <View style={{position:'absolute', top:100, alignSelf:'center'}}>
-            <ScreenLoader text={'Fetching Product Details..'} />
-            </View>
-        }
+                } */}
+            </ScrollView>
+            {!loader ?
+
+                <InfoBox pDetails={productDetails} />
+                :
+                <View style={{ position: 'absolute', top: 100, alignSelf: 'center' }}>
+                    <ScreenLoader text={'Fetching Product Details..'} />
+                </View>
+            }
         </View>
     );
 };
 
-function mapStateToProps(state){
-    return{
-        productDetails : state.productDetails.productDetailsData
+function mapStateToProps(state) {
+    return {
+        productDetails: state.productDetails.productDetailsData
     };
 }
 
-function mapDispatchToProps(dispatch){
-    return{
-        updateProductDetails:(data) =>
+function mapDispatchToProps(dispatch) {
+    return {
+        updateProductDetails: (data) =>
             dispatch(productDetailActions.updateProductDetails(data)),
     };
 }
 
 ProductDetailsScreen.propTypes = {
     navigation: PropTypes.object.isRequired,
-    productDetails:PropTypes.object.isRequired,
-    route:PropTypes.object.isRequired,
-    updateProductDetails:PropTypes.func.isRequired,
+    productDetails: PropTypes.object.isRequired,
+    route: PropTypes.object.isRequired,
+    updateProductDetails: PropTypes.func.isRequired,
 };
 
-export default connect(mapStateToProps,mapDispatchToProps)(ProductDetailsScreen);
+export default connect(mapStateToProps, mapDispatchToProps)(ProductDetailsScreen);

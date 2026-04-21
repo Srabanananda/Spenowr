@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     },
     commentBox:{
         position:'absolute',
-        bottom:10,
+        bottom:100,
         backgroundColor:LIGHTGREY,
         borderRadius:moderateScale(30),
         width:'100%',
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
         width:'100%',
     },
     SliderTitleParent:{
-        marginTop: moderateScale(15),
+        marginTop: moderateScale(20),
         height:moderateScale(20),
         width:'100%',
         alignItems: 'center',

@@ -9,15 +9,13 @@ import {
 } from 'react-native-popup-menu';
 import ReportPost from './ReportPost';
 
-type MoreOptionProps = {
-    reportParams: Object,
-    VoteforPost: () => void,
-    isVoted: string,
-    postType: string,
-};
-
-const MoreOptions = React.memo(({ reportParams, VoteforPost, isVoted, postType }: MoreOptionProps) => {
+const MoreOptions = React.memo(({ reportParams, VoteforPost, isVoted, postType }) => {
     const [show, setShow] = useState(false);
+    const menuOptionsCustomStyles = { optionsContainer: styles.optionsContainer };
+    const menuOptionCustomStyles = {
+        optionWrapper: styles.optionContainer,
+        optionText: styles.optionText,
+    };
 
     // Define options based on conditions
     const options = useCallback(() => {
@@ -27,7 +25,7 @@ const MoreOptions = React.memo(({ reportParams, VoteforPost, isVoted, postType }
     }, [isVoted, postType]);
 
     // Handle menu option selection
-    const checkSelected = useCallback((selected: number) => {
+    const checkSelected = useCallback((selected) => {
         switch (selected) {
             case 0:
                 setShow(true);
@@ -46,11 +44,9 @@ const MoreOptions = React.memo(({ reportParams, VoteforPost, isVoted, postType }
                 <MenuTrigger>
                     <Icon name={'ellipsis-v'} size={20} />
                 </MenuTrigger>
-                <MenuOptions>
+                <MenuOptions customStyles={menuOptionsCustomStyles}>
                     {options().map(({ name }, index) => (
-                        <View style={styles.optionContainer} key={index}>
-                            <MenuOption text={name} value={index} />
-                        </View>
+                        <MenuOption key={index} text={name} value={index} customStyles={menuOptionCustomStyles} />
                     ))}
                 </MenuOptions>
             </Menu>
@@ -60,9 +56,19 @@ const MoreOptions = React.memo(({ reportParams, VoteforPost, isVoted, postType }
 });
 
 const styles = StyleSheet.create({
+    optionsContainer: {
+        minWidth: 180,
+        borderRadius: 8,
+        paddingVertical: 6,
+    },
     optionContainer: {
         height: 40,
         justifyContent: 'center',
+        paddingHorizontal: 14,
+    },
+    optionText: {
+        color: '#222',
+        fontSize: 14,
     },
 });
 

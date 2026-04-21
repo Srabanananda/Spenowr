@@ -36,6 +36,7 @@ import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native'
 import { getWhatsNewFeed } from "../../../../@Endpoints/Core/Tabs/WhatsNew";
 import Toast from 'react-native-simple-toast';
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSharedValue } from "react-native-reanimated";
 const { width } = Dimensions.get('window');  // Get the device's screen width
 const avatarSize = width * 0.15;  // Set avatarSize to 15% of the screen width (adjust the percentage as needed)
 
@@ -95,6 +96,7 @@ const screenWidth = Dimensions.get('window').width;
   } = props;
   const { params } = route
   const requestOptions = {};
+  const yAxisAnimatedValue = useSharedValue(0);
   const {quotes} = QUOTES;
   console.log('quotes[0]',quotes[0]);
   const setTab = params?.setTab || "whats_new";
@@ -840,7 +842,6 @@ console.log('images[currentPage]',images);
         <ArtCategoryModal visible={modalVisible} onClose={() => setModalVisible(false)} />
          {/* <InitialVotingPopUp/> */}
       <DefaultHeader headerText={"Home"} showBackButton={false} showUpgrade />
-
       <View style={{ flexShrink: 0 }}>
         <ErrorBoundary FallbackComponent={FallBackUI}>
           {showStories && stories.length > 0 ? (
@@ -877,12 +878,12 @@ console.log('images[currentPage]',images);
           )}
         </ErrorBoundary>
       </View>
-
       <View style={{ flexShrink: 0, backgroundColor: WHITE }}>
         <ScrollView
           contentContainerStyle={{
             paddingLeft: moderateScale(10),
             paddingVertical: moderateScale(6),
+            // marginTop: Platform.OS === 'android' ? moderateScale(105) : 0,
             flexDirection: 'row',
             justifyContent: 'center',
             alignItems: 'center',

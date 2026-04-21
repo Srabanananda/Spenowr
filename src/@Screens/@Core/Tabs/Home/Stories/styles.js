@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     square:{
         height:moderateScale(70),
         width:moderateScale(70),
-        borderRadius:moderateScale(6),
+        borderRadius:moderateScale(35),
         borderColor:APP_PINK_COLOR,
         borderWidth:1.5,
         overflow:'hidden',
@@ -25,14 +25,14 @@ const styles = StyleSheet.create({
         backgroundColor:APP_THEME_COLOR,
         height:'100%',
         width:'100%',
-        
+        borderRadius:moderateScale(35),
     },
     hashTags:{
         fontSize:moderateScale(10),
-        color:APP_PINK_COLOR,
+        color:'black',
         marginTop:moderateScale(3),
-        textDecorationLine:'underline',
-        maxWidth:moderateScale(80)
+        // textDecorationLine:'underline',
+        maxWidth:moderateScale(70)
     },
     upperWrapper:{
         justifyContent:'center',

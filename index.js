@@ -11,21 +11,20 @@ import TrackPlayer from 'react-native-track-player';
 import { PlaybackService } from './src/@Utils/services';
 import PushNotification from 'react-native-push-notification';
 
-messaging().setBackgroundMessageHandler(async remoteMessage => {
-    console.log('Message handled in the background!', remoteMessage);
-    // Process the remoteMessage and create a local notification if needed
-    // PushNotification.localNotification({
-    //     channelId: remoteMessage.data.channelId || 'default-channel-id',
-    //     title: remoteMessage.data.title,
-    //     message: remoteMessage.data.message,
-    //     data: remoteMessage.data,
-    // });
+messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+    try {
+        console.log('Message handled in the background!', remoteMessage);
+    } catch (e) {
+        console.log('setBackgroundMessageHandler error:', e?.message ?? e);
+    }
 });
 
-
-messaging().onMessage(async remoteMessage => {
-    console.log('A new FCM message arrived!', remoteMessage);
-    // Show an in-app notification or update the UI accordingly
+messaging().onMessage(async (remoteMessage) => {
+    try {
+        console.log('A new FCM message arrived!', remoteMessage);
+    } catch (e) {
+        console.log('onMessage error:', e?.message ?? e);
+    }
 });
 
 

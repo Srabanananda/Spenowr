@@ -2,39 +2,41 @@
  * Create By @name Sukumar_Abhijeet
  */
 
-import React,{useEffect,useRef} from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StatusBar, View, StyleSheet, LogBox, AppState, Platform, InteractionManager } from 'react-native';
 import { Provider } from 'react-redux';
 import reduxStore from './src/@Redux/store';
 import Config from "@Config/default";
 import { PersistGate } from 'redux-persist/integration/react';
-import {persistStore} from 'redux-persist';
+import { persistStore } from 'redux-persist';
 import {
-  NavigationContainer,
-  createNavigationContainerRef,
+    NavigationContainer,
+    createNavigationContainerRef,
 } from '@react-navigation/native';
 import analytics from '@react-native-firebase/analytics';
-import { MenuProvider } from 'react-native-popup-menu';
 import { getStatusBarHeight } from 'react-native-status-bar-height';
-import {withIAPContext} from 'react-native-iap';
+import { withIAPContext } from 'react-native-iap';
 import CurrencyProvider from './src/@Context';
 import AppRouter from './src/@Routing';
-import {setUrlConfig} from './src/@Utils/axiosFiles/Interceptor';
+import { setUrlConfig } from './src/@Utils/axiosFiles/Interceptor';
 import ScreenLoader from './src/@GlobalComponents/ScreenLoader';
-import MobileAds,{MaxAdContentRating} from 'react-native-google-mobile-ads';
+import MobileAds, { MaxAdContentRating } from 'react-native-google-mobile-ads';
 import { ForceUpdate } from './src/@Utils/helperFiles/helpers';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import TrackPlayer from 'react-native-track-player';
+import ErrorBoundary from 'react-native-error-boundary';
+import FallBackUI from './src/@GlobalComponents/FallBackUI';
+
 LogBox.ignoreAllLogs();
 
 export const navigationRef = createNavigationContainerRef();
 
-export const reduxPersistStore = persistStore(reduxStore); 
+export const reduxPersistStore = persistStore(reduxStore);
 const STATUSBAR_HEIGHT = getStatusBarHeight();
 const { VERSION_CHECK } = Config;
 
-console.log('VERSION_CHECK app.js',VERSION_CHECK)
+console.log('VERSION_CHECK app.js', VERSION_CHECK)
 
 export const MyStatusBar = ({ backgroundColor, ...props }) => {
     const insets = useSafeAreaInsets();
@@ -49,38 +51,44 @@ export const MyStatusBar = ({ backgroundColor, ...props }) => {
     );
 };
 
-const App = () =>{
+const App = () => {
     const routeNameRef = useRef();
     const appState = useRef(AppState.currentState);
     const [appStateVisible, setAppStateVisible] = React.useState(appState.current);
     useEffect(() => {
-        const subscription = AppState.addEventListener('change', nextAppState => {
-          if (
-            appState.current.match(/inactive|background/) &&
-            nextAppState === 'active'
-          ) {
-            console.log('App has come to the foreground!');
-          }
+        const subscription = AppState.addEventListener('change', (nextAppState) => {
+            const prev = appState.current;
+            if (
+                typeof prev === 'string' &&
+                prev.match(/inactive|background/) &&
+                nextAppState === 'active'
+            ) {
+                console.log('App has come to the foreground!');
+            }
 
-          appState.current = nextAppState;
-          setAppStateVisible(appState.current);
-          console.log('AppState', appState.current);
+            appState.current = nextAppState;
+            setAppStateVisible(appState.current);
+            console.log('AppState', appState.current);
         });
         return () => subscription.remove();
-      }, []);
+    }, []);
 
-      React.useEffect(() => {
+    React.useEffect(() => {
         if (VERSION_CHECK !== "2") {
             ForceUpdate();
         }
     }, [appStateVisible, VERSION_CHECK]);
 
-    const analyticsLogScreenView = async(logData) =>{
-        await analytics().logScreenView(logData);
+    const analyticsLogScreenView = async (logData) => {
+        try {
+            await analytics().logScreenView(logData);
+        } catch (e) {
+            console.log('analytics().logScreenView:', e?.message ?? e);
+        }
     };
 
 
-    const InitializeAds = () =>{
+    const InitializeAds = () => {
         MobileAds()
             .setRequestConfiguration({
                 maxAdContentRating: MaxAdContentRating.PG,
@@ -94,15 +102,15 @@ const App = () =>{
                         // console.log('adapterStatuses',adapterStatuses);
                     });
             })
-            .catch((error)=>{
+            .catch((error) => {
                 // console.log('Error MobileAds',error);
             });
-        };
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         setUrlConfig();
         InitializeAds();
-    },[]);
+    }, []);
 
     // Defer TrackPlayer until UI settles; avoids ForegroundServiceStartNotAllowedException on Android 12+
     useEffect(() => {
@@ -130,43 +138,49 @@ const App = () =>{
             if (timeoutId) clearTimeout(timeoutId);
         };
     }, []);
-    
-    return(
+
+    return (
         <GestureHandlerRootView style={{ flex: 1 }}>
             <SafeAreaProvider>
-        <Provider store={reduxStore}>
-            <CurrencyProvider>
-                <MyStatusBar backgroundColor="#fff" barStyle="dark-content" />
-                <View style={{ flex: 1 }}>
-                    <PersistGate loading={<ScreenLoader />} persistor={reduxPersistStore}>
-                        <MenuProvider>
+                <Provider store={reduxStore}>
+                    <CurrencyProvider>
+                        <MyStatusBar backgroundColor="#fff" barStyle="dark-content" />
+                        <View style={{ flex: 1 }}>
+                            <PersistGate loading={<ScreenLoader />} persistor={reduxPersistStore}>
                                 <NavigationContainer
                                     ref={navigationRef}
                                     onReady={() => {
-                                      routeNameRef.current =
-                                        navigationRef.getCurrentRoute()?.name;
+                                        routeNameRef.current =
+                                            navigationRef.getCurrentRoute()?.name;
                                     }}
                                     onStateChange={async () => {
-                                        const previousRouteName = routeNameRef.current;
-                                        const currentRouteName =
-                                          navigationRef.getCurrentRoute()?.name;
-                                        routeNameRef.current = currentRouteName;
-                                        if (previousRouteName !== currentRouteName) {
-                                            const trackObj = {
-                                                screen_name: currentRouteName,
-                                                screen_class: currentRouteName,
-                                            };
-                                            analyticsLogScreenView(trackObj);
+                                        try {
+                                            const previousRouteName = routeNameRef.current;
+                                            const currentRouteName =
+                                                navigationRef.getCurrentRoute()?.name;
+                                            routeNameRef.current = currentRouteName;
+                                            if (
+                                                previousRouteName !== currentRouteName &&
+                                                currentRouteName
+                                            ) {
+                                                await analyticsLogScreenView({
+                                                    screen_name: currentRouteName,
+                                                    screen_class: currentRouteName,
+                                                });
+                                            }
+                                        } catch (e) {
+                                            console.log('Navigation onStateChange:', e?.message ?? e);
                                         }
                                     }}
                                 >
-                                    <AppRouter />
+                                    <ErrorBoundary FallbackComponent={FallBackUI}>
+                                        <AppRouter />
+                                    </ErrorBoundary>
                                 </NavigationContainer>
-                        </MenuProvider>
-                    </PersistGate>
-                </View>
-            </CurrencyProvider>
-        </Provider>
+                            </PersistGate>
+                        </View>
+                    </CurrencyProvider>
+                </Provider>
             </SafeAreaProvider>
         </GestureHandlerRootView>
     );

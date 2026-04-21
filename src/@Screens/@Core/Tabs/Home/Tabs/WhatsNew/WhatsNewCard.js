@@ -267,7 +267,7 @@ const Card = ({ ...props }) => {
         makeVote(module_id, UserInstituteData?.institute_id, type)
         .then((res) => {
             const {data: {status, response_msg}} = res
-            status && SimpleToast.show(response_msg);
+            // status && SimpleToast.show(response_msg);
         }).catch((error)=>{
             console.log("Voting error response : ", JSON.stringify(error));
         }).finally(()=>refresh())

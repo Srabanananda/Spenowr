@@ -2,15 +2,15 @@
  * Create By @name Sukumar_Abhijeet
  */
 
-import React, { useCallback, useEffect,useState } from 'react';
-import { Text,FlatList,View,RefreshControl, Image, ScrollView} from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Text, FlatList, View, RefreshControl, Image, ScrollView } from 'react-native';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import ScreenLoader from '@GlobalComponents/ScreenLoader';
 import { moderateScale } from 'react-native-size-matters';
 import * as homeActions from '@Redux/actions/homeActions';
 import Config from '@Config/default';
-import {TouchableRipple} from 'react-native-paper';
+import { TouchableRipple } from 'react-native-paper';
 // import MyAdView from '../../../../../../@Common/AdView'
 
 import { getSeriesDetails } from '../../../../../../../@Endpoints/Core/Tabs/More';
@@ -23,12 +23,12 @@ import { getUserDetailsNew } from '../../../../../../../@Endpoints/Auth';
 import SimpleToast from 'react-native-simple-toast';
 import FastImage from 'react-native-fast-image';
 
-const {NEW_IMG_BASE,DUMMY_IMAGE_URL,COLOR:{WHITE,APP_PINK_COLOR,DARK_BLACK,LIGHTGREY,SUBNAME,RED,APP_THEME_COLOR}} = Config;
+const { NEW_IMG_BASE, DUMMY_IMAGE_URL, COLOR: { WHITE, APP_PINK_COLOR, DARK_BLACK, LIGHTGREY, SUBNAME, RED, APP_THEME_COLOR } } = Config;
 
-const Details = (props) =>{
+const Details = (props) => {
     const {
-        fetchBySpenowrFeed,bySpenowrFeed,
-        apiCalled,updateFeed,
+        fetchBySpenowrFeed, bySpenowrFeed,
+        apiCalled, updateFeed,
         appliedFilters,
         fetchManagedAds,
         managedAds,
@@ -36,16 +36,16 @@ const Details = (props) =>{
         route
     } = props;
     const { series_id } = route?.params
-    const [refreshing,setRefreshing] = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
     const [subscription, setSubscription] = useState();
     const [seriesList, setSeriesList] = useState([]);
-    const {UserProfileData} = useUserData();
+    const { UserProfileData } = useUserData();
     const [seriesDetailList, setSeriesDetailList] = useState({});
     const [otherSeries, setOtherSeries] = useState([]);
 
-    console.log('updateFeedupdateFeed',props);
+    console.log('updateFeedupdateFeed', props);
 
-   const callApi = useCallback(() => {
+    const callApi = useCallback(() => {
         getSeriesDetails(series_id)
             .then(res => {
                 console.log('====================================');
@@ -63,11 +63,11 @@ const Details = (props) =>{
         callApi();
     }, [callApi]);
 
-    const onRefresh = () =>{
+    const onRefresh = () => {
         setRefreshing(true);
         // updateFeed('spenowr');
         callApi();
-        setTimeout(()=>{setRefreshing(false);},500);
+        setTimeout(() => { setRefreshing(false); }, 500);
     };
 
     const truncateText = (text, limit) => {
@@ -77,8 +77,8 @@ const Details = (props) =>{
         return text;
     };
 
-    const renderPages = ({ index,item }) => <Card ref={ref => trackPlayerRef = ref}  info={item} key={item.id} songs={seriesList} />
-  
+    const renderPages = ({ index, item }) => <Card ref={ref => trackPlayerRef = ref} info={item} key={item.id} songs={seriesList} />
+
     if (!seriesList.length) return <ScreenLoader text={'Loading data..'} />;
 
     return (
@@ -107,59 +107,59 @@ const Details = (props) =>{
                 </View>
             }
             ListFooterComponent={
-                <View style={{paddingBottom:20, flex:1, backgroundColor:'#fff', width:'95%', alignSelf:'center'}}>
-                    <Text style={{fontSize: 21, fontWeight: 'bold', marginBottom: 10, marginTop: 20, marginLeft:10}}>
-                    Recommended Series
-            </Text>
+                <View style={{ paddingBottom: 20, flex: 1, backgroundColor: '#fff', width: '95%', alignSelf: 'center' }}>
+                    <Text style={{ fontSize: 21, fontWeight: 'bold', marginBottom: 10, marginTop: 20, marginLeft: 10 }}>
+                        Recommended Series
+                    </Text>
 
-            <ScrollView horizontal={true} showsHorizontalScrollIndicator={false}>
-                {otherSeries && otherSeries.map((each, position) => {
-                    return (
-                        <TouchableRipple 
-                            key={position+'Element'}
-                            onPress={() => {
-                                navigation.push('SeriesDetails', { series_id: each.series_id });
-                            }}
-                            style={{
-                                width: 100, // Set a width for each item
-                                marginLeft:10
-                            }}
-                        >
-                            <View
-                                style={{
-                                    display: 'flex',
-                                    flexDirection: 'column', // Stack image and text vertically
-                                    width: '100%',
-                                    alignItems: 'center',
-                                }}
-                            >
-                                <View style={{
-                                    width: '100%',
-                                    height: 80, // Set a fixed height for the image
-                                }}>
-                                    <Image
-                                        resizeMode={'stretch'}
-                                        source={{uri: each.series_image !== "" ? NEW_IMG_BASE + each.series_image : DUMMY_IMAGE_URL}}
+                    <ScrollView horizontal={true} showsHorizontalScrollIndicator={false}>
+                        {otherSeries && otherSeries.map((each, position) => {
+                            return (
+                                <TouchableRipple
+                                    key={position + 'Element'}
+                                    onPress={() => {
+                                        navigation.push('SeriesDetails', { series_id: each.series_id });
+                                    }}
+                                    style={{
+                                        width: 100, // Set a width for each item
+                                        marginLeft: 10
+                                    }}
+                                >
+                                    <View
                                         style={{
+                                            display: 'flex',
+                                            flexDirection: 'column', // Stack image and text vertically
                                             width: '100%',
-                                            height: '100%',
+                                            alignItems: 'center',
                                         }}
-                                    />
-                                </View>
-                                <View style={{
-                                    width: '100%',
-                                    alignItems: 'center',
-                                    marginTop: 8,
-                                }}>
-                                    <Text style={{fontSize: 14, textAlign: 'center'}}>
-                                        {truncateText(each.series_title, 20)}
-                                    </Text>
-                                </View>
-                            </View>
-                        </TouchableRipple>
-                    );
-                })}
-            </ScrollView>
+                                    >
+                                        <View style={{
+                                            width: '100%',
+                                            height: 80, // Set a fixed height for the image
+                                        }}>
+                                            <Image
+                                                resizeMode={'stretch'}
+                                                source={{ uri: each.series_image !== "" ? NEW_IMG_BASE + each.series_image : DUMMY_IMAGE_URL }}
+                                                style={{
+                                                    width: '100%',
+                                                    height: '100%',
+                                                }}
+                                            />
+                                        </View>
+                                        <View style={{
+                                            width: '100%',
+                                            alignItems: 'center',
+                                            marginTop: 8,
+                                        }}>
+                                            <Text style={{ fontSize: 14, textAlign: 'center' }}>
+                                                {truncateText(each.series_title, 20)}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                </TouchableRipple>
+                            );
+                        })}
+                    </ScrollView>
                 </View>
             }
             contentContainerStyle={{ paddingTop: moderateScale(6), flexGrow: 1 }}

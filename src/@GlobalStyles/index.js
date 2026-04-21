@@ -39,8 +39,6 @@ export const GlobalStyles  = StyleSheet.create({
         width:'100%',
         borderRadius:moderateScale(4),
         shadowRadius: moderateScale(1), 
-        alignItems:'center',
-        justifyContent:'center',
         elevation: scale(5),
         shadowOffset: {
             height: scale(1),

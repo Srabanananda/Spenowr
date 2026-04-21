@@ -12,12 +12,13 @@ import { getKeyByValue, isCurrentDateGreater, tagValidator } from '../../../../@
 import { getUserProjectList } from '../../../../@Endpoints/Core/Tabs/More';
 import { addJob } from '../../../../@Endpoints/Core/Tabs/More/index';
 import GLOBALJSON from '@Assets/JsonFiles/global.json';
-import DatePicker from 'react-native-datepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import DefaultButton from '../../../../@GlobalComponents/DefaultButton';
 import Toast from 'react-native-simple-toast';
 import moment from 'moment';
 import CheckBox from '@react-native-community/checkbox';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Platform } from 'react-native';
 
 const {data:{country,Currency,Accounts}} = GLOBALJSON;
 
@@ -64,6 +65,7 @@ const AddJobScreen = ({...props}: JobScreenProps) =>{
     const [selectedCurrency, setSelectedCurrency] = useState(EditData ? EditData.currency : currencyList[0]?.value);
     
     const [enableRecord, setEnableRecord] = useState(EditData ? EditData.enable_record === '0' ? false : true : false);
+    const [showEventDatePicker, setShowEventDatePicker] = useState(false);
 
     const [loader, setLoader] = useState(false);
 
@@ -197,6 +199,22 @@ const AddJobScreen = ({...props}: JobScreenProps) =>{
             .finally(()=>{
                 setLoader(false);
             });
+    };
+
+    const formatDate = (value) => {
+        if (!value) return '';
+        const d = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(d.getTime())) return '';
+        const yyyy = d.getFullYear();
+        const mm = `${d.getMonth() + 1}`.padStart(2, '0');
+        const dd = `${d.getDate()}`.padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    };
+
+    const onChangeEventDate = (_event, selectedDate) => {
+        if (Platform.OS === 'android') setShowEventDatePicker(false);
+        if (!selectedDate) return;
+        setStartTime(formatDate(selectedDate));
     };
 
     const generateFormData = () => {
@@ -366,26 +384,24 @@ const AddJobScreen = ({...props}: JobScreenProps) =>{
 
                 <Text style={GlobalStyles.inputHeaderName}>EVENT DATE</Text>
 
-                <DatePicker
-                    cancelBtnText="Cancel"
-                    confirmBtnText="Confirm"
-                    customStyles={{
-                        dateIcon: {
-                            position: 'absolute',
-                            left: 10,
-                            top: 4,
-                            marginLeft: 0
-                        },
-                        dateInput: {
-                            marginLeft: 60,
-                            height:30
-                        }
-                    }}
-                    date={startTime}
-                    onDateChange={(time) => setStartTime(time)}
-                    placeholder="Select date"
-                    style={{width: 300}}
-                />                    
+                <TouchableOpacity style={GlobalStyles.textInput} onPress={() => setShowEventDatePicker(true)}>
+                    <Text style={{ color: startTime ? '#000' : '#9e9e9e', marginTop: moderateScale(11), marginLeft: moderateScale(2) }}>
+                        {startTime || 'Select date'}
+                    </Text>
+                </TouchableOpacity>
+                {showEventDatePicker && (
+                    <DateTimePicker
+                        value={startTime ? new Date(startTime) : new Date()}
+                        mode="date"
+                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                        onChange={onChangeEventDate}
+                    />
+                )}
+                {Platform.OS === 'ios' && showEventDatePicker && (
+                    <TouchableOpacity onPress={() => setShowEventDatePicker(false)} style={{ alignSelf: 'flex-end', marginBottom: moderateScale(8) }}>
+                        <Text style={GlobalStyles.seeMoreButtonText}>Done</Text>
+                    </TouchableOpacity>
+                )}
 
                 <Text style={GlobalStyles.inputHeaderName}>START BUDGET AMOUNT</Text>
                 <TextInput 

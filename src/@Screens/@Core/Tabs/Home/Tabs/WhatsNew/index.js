@@ -179,9 +179,7 @@ const WhatsNew = ({ filterType, ...props }: any) => {
 };
 
   const renderWhatsNewCards = (index, item) => {
-
    
-    
     return (
       <ErrorBoundary FallbackComponent={FallBackUI} key={index}>
         {(index != 0 && (index) % 5 == 0 && subscription == "spenowr_basic" && (
