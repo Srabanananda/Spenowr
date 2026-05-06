@@ -20,6 +20,8 @@ export const deleteArtWorkService = (mCouserId) => {
 
 export const addArtWork = (body) => {
     const url = `${BASE_PATH + API_VERSIONING}/profile/add-gallery`;
+    console.log('addArtWork body : ', (body));
+    console.log('addArtWork url : ', (url));
     return axios
         .post(
             url,
@@ -30,7 +32,9 @@ export const addArtWork = (body) => {
                 },
             }
         )
-        .then(response => response.data);
+        .then(response => response.data).catch(error => {
+            console.log('addArtWork error : ', (error));
+        });
 };
 
 export const editArtWork = (media_id) => {

@@ -1,96 +1,90 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
-import Sound from 'react-native-sound';
 import Slider from '@react-native-community/slider';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { moderateScale } from 'react-native-size-matters';
+import TrackPlayer, { State, usePlaybackState, useProgress } from 'react-native-track-player';
 
 const MusicPlayer = ({ route, navigation }) => {
   const { songs = [], initialSongIndex = 0 } = route?.params;
-  
   const [currentTrack, setCurrentTrack] = useState(initialSongIndex);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [duration, setDuration] = useState(0);
-  const [position, setPosition] = useState(0);
-  const soundRef = useRef(null);
-  const positionIntervalRef = useRef(null);
+  const playbackState = usePlaybackState();
+  const { position, duration } = useProgress();
 
   useEffect(() => {
-    loadTrack(currentTrack);
-
-    return () => {
-      if (soundRef.current) {
-        soundRef.current.release();
+    const setupSeriesPlayer = async () => {
+      try {
+        await TrackPlayer.setupPlayer();
+      } catch (error) {
+        // setupPlayer throws if already initialized, safe to continue.
       }
-      if (positionIntervalRef.current) {
-        clearInterval(positionIntervalRef.current);
+
+      try {
+        await TrackPlayer.reset();
+        const queue = songs
+          .filter((song) => song?.url)
+          .map((song, index) => ({
+            id: `${song?.article_id || index}`,
+            url: song.url,
+            title: song?.title || '',
+            artist: song?.artist_name || '',
+            artwork: song?.cover || '',
+          }));
+
+        if (!queue.length) return;
+
+        await TrackPlayer.add(queue);
+        await TrackPlayer.skip(initialSongIndex);
+        setCurrentTrack(initialSongIndex);
+        await TrackPlayer.play();
+      } catch (error) {
+        console.log('Error setting up series player', error);
       }
     };
-  }, [currentTrack]);
 
-  const loadTrack = (trackIndex) => {
-    const { url } = songs[trackIndex];
+    setupSeriesPlayer();
 
-    if (soundRef.current) {
-      soundRef.current.release();
-    }
+    return () => {
+      TrackPlayer.reset().catch(() => null);
+    };
+  }, []);
 
-    soundRef.current = new Sound(url, Sound.MAIN_BUNDLE, (error) => {
-      if (error) {
-        console.log('Failed to load the sound', error);
-        return;
-      }
-      setDuration(soundRef.current.getDuration());
-      setPosition(0);
-      playPauseSound();
-    });
-  };
-
-  const playPauseSound = () => {
-    if (soundRef.current) {
-      if (isPlaying) {
-        soundRef.current.pause();
-        clearInterval(positionIntervalRef.current);
+  const playPauseSound = async () => {
+    try {
+      if (playbackState === State.Playing) {
+        await TrackPlayer.pause();
       } else {
-        soundRef.current.play((success) => {
-          if (success) {
-            nextTrack();
-          } else {
-            console.log('Playback failed due to audio decoding errors');
-          }
-        });
-
-        positionIntervalRef.current = setInterval(() => {
-          soundRef.current.getCurrentTime((seconds) => {
-            setPosition(seconds);
-          });
-        }, 500);
+        await TrackPlayer.play();
       }
-      setIsPlaying(!isPlaying);
+    } catch (error) {
+      console.log('Playback toggle error', error);
     }
   };
 
-  const nextTrack = () => {
+  const nextTrack = async () => {
+    if (!songs.length) return;
     let nextIndex = currentTrack + 1;
     if (nextIndex >= songs.length) {
       nextIndex = 0;
     }
+    await TrackPlayer.skip(nextIndex);
+    await TrackPlayer.play();
     setCurrentTrack(nextIndex);
   };
 
-  const previousTrack = () => {
+  const previousTrack = async () => {
+    if (!songs.length) return;
     let prevIndex = currentTrack - 1;
     if (prevIndex < 0) {
       prevIndex = songs.length - 1;
     }
+    await TrackPlayer.skip(prevIndex);
+    await TrackPlayer.play();
     setCurrentTrack(prevIndex);
   };
 
-  const onSliderValueChange = (value) => {
-    if (soundRef.current) {
-      soundRef.current.setCurrentTime(value);
-      setPosition(value);
-    }
+  const onSliderValueChange = async (value) => {
+    await TrackPlayer.seekTo(value);
   };
 
   return (
@@ -100,14 +94,14 @@ const MusicPlayer = ({ route, navigation }) => {
         }} style={{ alignSelf: 'flex-start', marginBottom:20, bottom:20 }}>
             <Image resizeMode={'cover'} source={require('@Assets/images/back_arrow.png')} style={{width:moderateScale(30),height:moderateScale(20),tintColor: '#000'}}></Image>
         </TouchableOpacity>
-      <Image source={{ uri: songs[currentTrack].cover }} style={styles.image} />
-      <Text style={styles.title}>{songs[currentTrack].title}</Text>
-      <Text style={styles.description}>{songs[currentTrack].artist_name}</Text>
+      <Image source={{ uri: songs?.[currentTrack]?.cover }} style={styles.image} />
+      <Text style={styles.title}>{songs?.[currentTrack]?.title || ''}</Text>
+      <Text style={styles.description}>{songs?.[currentTrack]?.artist_name || ''}</Text>
 
       <Slider
         style={styles.slider}
         minimumValue={0}
-        maximumValue={duration}
+        maximumValue={duration || 0}
         value={position}
         onValueChange={onSliderValueChange}
         minimumTrackTintColor="#1DB954"
@@ -125,7 +119,7 @@ const MusicPlayer = ({ route, navigation }) => {
         </TouchableOpacity>
 
         <TouchableOpacity onPress={playPauseSound}>
-          <Icon name={isPlaying ? "pause" : "play"} size={30} color="#000" />
+          <Icon name={playbackState === State.Playing ? "pause" : "play"} size={30} color="#000" />
         </TouchableOpacity>
 
         <TouchableOpacity onPress={nextTrack}>

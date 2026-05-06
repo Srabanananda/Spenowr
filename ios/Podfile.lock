@@ -1993,8 +1993,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-insta-story (1.1.10):
-    - React
   - react-native-netinfo (11.5.2):
     - boost
     - DoubleConversion
@@ -2144,7 +2142,7 @@ PODS:
     - SocketRocket
     - Toast (~> 4)
     - Yoga
-  - react-native-slider (5.1.2):
+  - react-native-slider (5.2.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -2162,7 +2160,7 @@ PODS:
     - React-graphics
     - React-ImageManager
     - React-jsi
-    - react-native-slider/common (= 5.1.2)
+    - react-native-slider/common (= 5.2.0)
     - React-NativeModulesApple
     - React-RCTFabric
     - React-renderercss
@@ -2173,7 +2171,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-slider/common (5.1.2):
+  - react-native-slider/common (5.2.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -3420,7 +3418,6 @@ DEPENDENCIES:
   - "react-native-blur (from `../node_modules/@react-native-community/blur`)"
   - "react-native-document-picker (from `../node_modules/@react-native-documents/picker`)"
   - react-native-image-picker (from `../node_modules/react-native-image-picker`)
-  - react-native-insta-story (from `../node_modules/react-native-insta-story`)
   - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-razorpay (from `../node_modules/react-native-razorpay`)
   - react-native-render-html (from `../node_modules/react-native-render-html`)
@@ -3602,8 +3599,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-documents/picker"
   react-native-image-picker:
     :path: "../node_modules/react-native-image-picker"
-  react-native-insta-story:
-    :path: "../node_modules/react-native-insta-story"
   react-native-netinfo:
     :path: "../node_modules/@react-native-community/netinfo"
   react-native-razorpay:
@@ -3794,13 +3789,12 @@ SPEC CHECKSUMS:
   react-native-blur: b83ffbc5380d8bd2f06804b4b0e848be3507e65c
   react-native-document-picker: 49c296acec7ed2374ac696f50fb2a1536c9aa100
   react-native-image-picker: a340c7cd3566cedd56aacd5e61b6b492e9fe2139
-  react-native-insta-story: c20317a6799f46a339a3ba1fb9f2c377f980011b
   react-native-netinfo: 64f05e94821ee3f3adcd9b67b35c1480e5564915
   react-native-razorpay: 376ba84b614ef8a22b5701df4ffee10f4c116d14
   react-native-render-html: fc0eadab8b59ec87f34ea2355232a89b6c70364d
   react-native-safe-area-context: eda63a662750758c1fdd7e719c9f1026c8d161cb
   react-native-simple-toast: 5c8a7a191a0d99a240532d1a102be075a82a0909
-  react-native-slider: b5f51c55cea4308ed0e4bce29bf8ae2f01dbf572
+  react-native-slider: 205c30f4f19af8469c1c24bd4e3ec74038576a67
   react-native-track-player: dd56f9948e03756a217c75e0a61aa04aab65b5a1
   react-native-version-check: 842a3b0e7221798cbe8c6abaf24aab3ed0b485ce
   react-native-video: e6d6557fe7d997e7ceeb60c995d1e1da7a4120c2

@@ -24,10 +24,11 @@ export const GlobalStyles  = StyleSheet.create({
             height: 100,  // Specific style for iOS
           },
           android: {
-            position: 'absolute',
-            top: moderateScale(50),
-            left: 0,
-            right: 0,
+            // position: 'absolute',
+            // top: moderateScale(50),
+            // left: 0,
+            // right: 0,
+            padding: moderateScale(10),
             width: '100%',
             minHeight: 100,
             zIndex: 1,

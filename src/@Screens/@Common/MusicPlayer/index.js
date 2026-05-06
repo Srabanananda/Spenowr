@@ -25,21 +25,13 @@ const MusicPlayer = ({ onPresses, ...props }) => {
   const [isPlay, setIsPlay] = useState(false);
   const [apiCalled, setApiCalled] = useState(false);
 
-  useEffect(() => {
-    const bootstrapPlayer = async () => {
-      try {
-        await TrackPlayer.reset();
-        await TrackPlayer.removeUpcomingTracks();
-      } catch (error) {
-        console.log("MusicPlayer bootstrap error:", error);
-      }
-    };
-
-    bootstrapPlayer();
-
+  useEffect(async () => {
+    await TrackPlayer.setupPlayer();
+    TrackPlayer.reset();
+    await TrackPlayer.removeUpcomingTracks()
     return () => {
-      PlayerReset();
-    };
+      PlayerReset() 
+    }
   }, []);
 
   useEffect(() => {
@@ -69,17 +61,13 @@ const MusicPlayer = ({ onPresses, ...props }) => {
     }
   });
   
-  const PlayerReset = async () => {
-      try {
-        await TrackPlayer.pause();
-        await TrackPlayer.reset();
-      } catch (error) {
-        console.log("MusicPlayer reset error:", error);
-      } finally {
-        setIsPlay(false);
-        setApiCalled(false); // Reset API call status on reset
-      }
-  };
+  const PlayerReset = async () => {  
+      await TrackPlayer.remove()  
+      await TrackPlayer.reset();
+      await TrackPlayer.pause();
+      setIsPlay(false)
+      setApiCalled(false); // Reset API call status on reset
+  }
 
   const getStateOfPlayer = async () => {
     const playbackState = await TrackPlayer.getState();

@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { TouchableOpacity, Text, ScrollView, BackHandler, Modal, View, Image, Dimensions, ImageBackground, Platform, ActivityIndicator, StyleSheet } from "react-native";
 import { connect } from "react-redux";
 import DefaultHeader from "../../../../@GlobalComponents/DefaultHeader";
@@ -10,7 +10,6 @@ import QUOTES from '@Assets/JsonFiles/Quotes/quotes.js';
 import Featured from "./Tabs/Featured";
 import { GlobalStyles } from "../../../../@GlobalStyles";
 import * as ProfileDataActions from "@Redux/actions/profileActions";
-import Stories from "./Stories";
 import * as homeActions from "@Redux/actions/homeActions";
 import * as shopActions from "@Redux/actions/shopActions";
 import MyFollowings from "./Tabs/MyFollowings";
@@ -31,7 +30,7 @@ import { ForceUpdate } from "../../../../@Utils/helperFiles/helpers";
 import SimpleToast from 'react-native-simple-toast';
 import { getAllStoriessListAndData, makeVote, submitVoteApi } from "../../../../@Endpoints/Core/Tabs/Home";
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import InstaStory from 'react-native-insta-story';
+import { MultiStory } from "react-native-story-view";
 import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import { getWhatsNewFeed } from "../../../../@Endpoints/Core/Tabs/WhatsNew";
 import Toast from 'react-native-simple-toast';
@@ -110,7 +109,6 @@ const screenWidth = Dimensions.get('window').width;
   const { UserProfileData } = useUserData();
   const { isLoaded, isClosed, load, show } = useInterstitialAd(INTERSTITIALID, requestOptions)
   const [stories, setStories] = useState([]);
-  const [moduleTypes, setModuleTypes] = useState([]);
   const [showStories, setShowStories] = useState(true);
   const [loading, setLoading] = useState(true);
   const isFocused = useIsFocused();
@@ -118,6 +116,32 @@ const screenWidth = Dimensions.get('window').width;
   const [usersID, setUsersID] = useState('')
   const [latestPollId, setLatestPollId] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
+
+  const multiStoryData = useMemo(
+    () =>
+      stories.map((story, userIndex) => ({
+        id: Number(story.story_id) || userIndex + 1,
+        username: story.story_title,
+        profile:
+          story.module_image_path == ""
+            ? "https://media.spenowr.com/images/theme/default/favicon.png"
+            : NEW_IMG_BASE + story.module_image_path,
+        stories: (story.storyItems || []).map((item, storyIndex) => ({
+          id: Number(item.media_id || item.contest_id) || storyIndex + 1,
+          url: NEW_IMG_BASE + item.module_image_path,
+          type: "image",
+          duration: 10,
+          showOverlay: true,
+          swipeText: item.module_title,
+          module_type: story.module_type,
+          contest_id: item.contest_id,
+          media_id: item.media_id,
+          story_id: item.slug_url,
+        })),
+      })),
+    [stories],
+  );
+console.log('multiStoryData : ',multiStoryData);
 
   // useEffect(()=>{
   //   callApi()
@@ -338,7 +362,7 @@ const screenWidth = Dimensions.get('window').width;
 
   useEffect(() => {
     if (isFocused) {
-      fetchStories();
+      callGetAllStories();
       setShowStories(true); // Reset showStories when the screen is focused
     }
   }, [isFocused]);
@@ -509,39 +533,6 @@ const truncateTextLimit = (text, limit) => {
     fetchArtistServices();
     fetchContestData();
     fetchArtistWorkExperience();
-    callGetAllStories()
-  };
-
-  const fetchStories = async (bearerToken) => {
-    try {
-      const response = await axios.post('https://backend.spenowr.com/feed/get-story-all-list-details', {}, {
-        headers: {
-          Authorization: `Bearer ${bearerToken}`,
-          "Content-Type": "multipart/form-data",
-      },
-      });
-
-      console.log('fetchStories API Response:', response.data);
-      if (response.data.status === 'success') {
-        setStories(response.data.data.storyreal); // Assuming 'storyreal' contains the array of stories
-        console.log('response.data.data.storyreal',response.data.data.storyreal);
-        response.data.data.storyreal.forEach((story, index) => {
-          console.log(`Module Type of story ${index}: ${story.module_type}`);
-        });
-        const moduleTypesArray = response.data.data.storyreal.map(story => story.module_type);
-          setModuleTypes(moduleTypesArray);
-          console.log('moduleTypesArray',moduleTypesArray);
-
-      } else {
-        // Handle API error if necessary
-        console.error('fetchStories API Error:', response.data.message);
-      }
-      setLoading(false);
-    } catch (error) {
-      console.error('fetchStories API Error:', error);
-      // Handle error
-      setLoading(false);
-    }
   };
 
   const handleSwipeUpPress = (item) => {
@@ -558,15 +549,17 @@ const truncateTextLimit = (text, limit) => {
   };
 
   const callGetAllStories = async () => {
-    loading(true);
-  await getAllStoriessListAndData({})
-        .then(response =>{
-          setStories(response.data.data.storyreal);
-          console.log('response.data.data.storyreal',response.data.data.storyreal);
-        })
-        .catch(()=>SimpleToast.show('Oops Something went wrong'))
-        .finally(()=>setLoading(false));
-};
+    setLoading(true);
+    await getAllStoriessListAndData(null)
+      .then((response) => {
+        if (response.status === "success" && response.data?.storyreal) {
+          setStories(response.data.storyreal);
+          console.log("response.data.data.storyreal", response.data.storyreal);
+        }
+      })
+      .catch(() => SimpleToast.show("Oops Something went wrong"))
+      .finally(() => setLoading(false));
+  };
 
   const showInterstitialAd = async () => {
     // // Create a new instance
@@ -845,31 +838,36 @@ console.log('images[currentPage]',images);
       <View style={{ flexShrink: 0 }}>
         <ErrorBoundary FallbackComponent={FallBackUI}>
           {showStories && stories.length > 0 ? (
-            <InstaStory
-              data={stories.map(story => ({
-                user_id: story.story_id,
-                user_name: story.story_title,
-                user_image: story.module_image_path == '' ? 'https://media.spenowr.com/images/theme/default/favicon.png' : NEW_IMG_BASE + story.module_image_path,
-                stories: story.storyItems.map(item => ({
-                  story_id: item.slug_url,
-                  story_image: NEW_IMG_BASE + item.module_image_path,
-                  swipeText: item.module_title,
-                  module_type: story.module_type,
-                  contest_id: item.contest_id,
-                  media_id: item.media_id,
-                })),
-              }))}
-              avatarSize={avatarSize}
-              duration={10}
-              onStart={() => console.log('Story started')}
-              onClose={() => console.log('Story closed')}
-              renderSwipeUpComponent={({ item }) => (
+            <MultiStory
+              stories={multiStoryData}
+              contentContainerStyle={GlobalStyles.containerHome}
+              avatarProps={{
+                userNameStyle: { color: DARKGRAY },
+                containerStyle: {
+                  width: avatarSize,
+                  height: avatarSize,
+                  borderRadius: avatarSize / 2,
+                },
+                userImageStyle: {
+                  width: avatarSize * 0.9,
+                  height: avatarSize * 0.9,
+                  borderRadius: (avatarSize * 0.9) / 2,
+                },
+              }}
+              storyContainerProps={{
+                barStyle: {
+                  barActiveColor: APP_PINK_COLOR,
+                  barInActiveColor: LIGHTGREY,
+                },
+              }}
+              renderOverlayView={(item) => (
                 <SwipeUpComponent
                   onPress={() => handleSwipeUpPress(item)}
                   swipeText={item.swipeText}
                 />
               )}
-              style={GlobalStyles.containerHome}
+              overlayViewPostion="bottom"
+              onComplete={() => console.log("Story closed")}
             />
           ) : (
             <View style={{ paddingVertical: moderateScale(12), alignItems: 'center' }}>

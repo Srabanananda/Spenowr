@@ -333,7 +333,8 @@ const AddArtWorkScreen = ({ ...props }) => {
         setTotal(totalPoint);
         Toast.show("Artwork Added Successfully", Toast.LONG);
       })
-      .catch(() => {
+      .catch((error) => {
+        console.log('addArtWork error : ', (error));
         Toast.show("Artwork Adding Failed", Toast.LONG);
       })
       .finally(() => {

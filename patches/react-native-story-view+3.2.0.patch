@@ -1,0 +1,31 @@
+diff --git a/node_modules/react-native-story-view/lib/components/StoryView/StoryView.js b/node_modules/react-native-story-view/lib/components/StoryView/StoryView.js
+index 6a3d705..927ca3d 100644
+--- a/node_modules/react-native-story-view/lib/components/StoryView/StoryView.js
++++ b/node_modules/react-native-story-view/lib/components/StoryView/StoryView.js
+@@ -1,12 +1,14 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
+ import Video from 'react-native-video';
+-import convertToProxyURL from 'react-native-video-cache-control';
+ import { Colors, Metrics } from '../../theme';
+ import ProgressiveImage from './ProgressiveImage';
+ import styles from './styles';
+ import { StroyTypes } from './types';
+ const BUFFER_TIME = 1000 * 60;
++const getVideoUri = (url) => {
++    return url !== null && url !== void 0 ? url : '';
++};
+ const StoryView = (props) => {
+     var _a, _b, _c, _d;
+     const [loading, setLoading] = useState(true);
+@@ -40,9 +42,7 @@ const StoryView = (props) => {
+     const { height, width } = useWindowDimensions();
+     return (React.createElement(View, { style: [styles.divStory, { height, width }], ref: props === null || props === void 0 ? void 0 : props.viewRef }, (source === null || source === void 0 ? void 0 : source.type) === StroyTypes.Image ? (React.createElement(ProgressiveImage, { viewStyle: (_b = props === null || props === void 0 ? void 0 : props.imageStyle) !== null && _b !== void 0 ? _b : styles.imgStyle, imgSource: { uri: (_c = source.url) !== null && _c !== void 0 ? _c : '' }, thumbnailSource: { uri: (_d = source.url) !== null && _d !== void 0 ? _d : '' }, onImageLoaded: props.onImageLoaded })) : (isCurrentIndex && (React.createElement(React.Fragment, null,
+         React.createElement(Video, { ref: videoRef, resizeMode: "contain", paused: props.pause || loading, source: {
+-                uri: convertToProxyURL({
+-                    url: source === null || source === void 0 ? void 0 : source.url,
+-                }),
++                uri: getVideoUri(source === null || source === void 0 ? void 0 : source.url),
+             }, onEnd: props === null || props === void 0 ? void 0 : props.onVideoEnd, onError: (_error) => {
+                 setLoading(false);
+             }, onProgress: data => {
