@@ -1,0 +1,66 @@
+diff --git a/node_modules/react-native-color-picker/dist/HoloColorPicker.js b/node_modules/react-native-color-picker/dist/HoloColorPicker.js
+index a177142..3e1998c 100644
+--- a/node_modules/react-native-color-picker/dist/HoloColorPicker.js
++++ b/node_modules/react-native-color-picker/dist/HoloColorPicker.js
+@@ -44,6 +44,8 @@ var HoloColorPicker = /** @class */ (function (_super) {
+         _this._layout = { width: 0, height: 0, x: 0, y: 0 };
+         _this._pageX = 0;
+         _this._pageY = 0;
++        _this._pickerContainer = null;
++        _this._setPickerContainer = function (node) { _this._pickerContainer = node; };
+         _this._onLayout = _this._onLayout.bind(_this);
+         _this._onSValueChange = _this._onSValueChange.bind(_this);
+         _this._onVValueChange = _this._onVValueChange.bind(_this);
+@@ -99,8 +101,8 @@ var HoloColorPicker = /** @class */ (function (_super) {
+         // we always measure because layout is the same even though picker is moved on the page
+         InteractionManager.runAfterInteractions(function () {
+             // measure only after (possible) animation ended
+-            _this.refs.pickerContainer &&
+-                _this.refs.pickerContainer.measure(function (x, y, width, height, pageX, pageY) {
++            _this._pickerContainer &&
++                _this._pickerContainer.measure(function (x, y, width, height, pageX, pageY) {
+                     // picker position in the screen
+                     _this._pageX = pageX;
+                     _this._pageY = pageY;
+@@ -152,7 +154,7 @@ var HoloColorPicker = /** @class */ (function (_super) {
+         });
+         var SliderComp = this._getSlider();
+         return (<View style={style}>
+-        <View onLayout={this._onLayout} ref="pickerContainer" style={styles.pickerContainer}>
++        <View onLayout={this._onLayout} ref={this._setPickerContainer} style={styles.pickerContainer}>
+           {!pickerSize ? null : (<View>
+               <View {...this._pickerResponder.panHandlers} style={[computed.picker]} collapsable={false}>
+                 <Image source={require("../resources/color-circle.png")} resizeMode="contain" style={[styles.pickerImage]}/>
+diff --git a/node_modules/react-native-color-picker/dist/TriangleColorPicker.js b/node_modules/react-native-color-picker/dist/TriangleColorPicker.js
+index 8a0b77b..fc5b4f5 100644
+--- a/node_modules/react-native-color-picker/dist/TriangleColorPicker.js
++++ b/node_modules/react-native-color-picker/dist/TriangleColorPicker.js
+@@ -51,6 +51,8 @@ var TriangleColorPicker = /** @class */ (function (_super) {
+         _this._layout = { width: 0, height: 0, x: 0, y: 0 };
+         _this._pageX = 0;
+         _this._pageY = 0;
++        _this._pickerContainer = null;
++        _this._setPickerContainer = function (node) { _this._pickerContainer = node; };
+         _this._onLayout = _this._onLayout.bind(_this);
+         _this._onSValueChange = _this._onSValueChange.bind(_this);
+         _this._onVValueChange = _this._onVValueChange.bind(_this);
+@@ -112,8 +114,8 @@ var TriangleColorPicker = /** @class */ (function (_super) {
+         // we always measure because layout is the same even though picker is moved on the page
+         InteractionManager.runAfterInteractions(function () {
+             // measure only after (possible) animation ended
+-            _this.refs.pickerContainer &&
+-                _this.refs.pickerContainer.measure(function (x, y, width, height, pageX, pageY) {
++            _this._pickerContainer &&
++                _this._pickerContainer.measure(function (x, y, width, height, pageX, pageY) {
+                     // picker position in the screen
+                     _this._pageX = pageX;
+                     _this._pageY = pageY;
+@@ -226,7 +228,7 @@ var TriangleColorPicker = /** @class */ (function (_super) {
+         // Hack for https://github.com/instea/react-native-color-picker/issues/17
+         var rotationHack = makeRotationKey(this.props, angle);
+         return (<View style={style}>
+-        <View onLayout={this._onLayout} ref="pickerContainer" style={styles.pickerContainer}>
++        <View onLayout={this._onLayout} ref={this._setPickerContainer} style={styles.pickerContainer}>
+           {!pickerSize ? null : (<View>
+               <View key={rotationHack} style={[styles.triangleContainer, computed.triangleContainer]}>
+                 <View style={[
