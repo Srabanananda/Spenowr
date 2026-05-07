@@ -1,0 +1,28 @@
+diff --git a/node_modules/react-native-worklets/android/build.gradle b/node_modules/react-native-worklets/android/build.gradle
+index e189e1c..1c1349b 100644
+--- a/node_modules/react-native-worklets/android/build.gradle
++++ b/node_modules/react-native-worklets/android/build.gradle
+@@ -349,6 +349,23 @@ tasks.register('prepareWorkletsHeadersForPrefabs', Copy) {
+     into(workletsPrefabHeadersDir.absolutePath)
+ }
+ 
++// Ensure the prefab headers dir exists at configuration time so that
++// Android Studio's Gradle Sync (which runs CMake configure for consumers
++// like react-native-reanimated *before* any task executes) does not fail
++// with "Imported target 'react-native-worklets::worklets' includes
++// non-existent path".
++gradle.projectsEvaluated {
++    if (!workletsPrefabHeadersDir.exists()) {
++        workletsPrefabHeadersDir.mkdirs()
++        copy {
++            from("$projectDir/src/main/cpp")
++            from("$projectDir/../Common/cpp")
++            include("worklets/**/*.h")
++            into(workletsPrefabHeadersDir.absolutePath)
++        }
++    }
++}
++
+ interface FSService {
+     @Inject
+     FileSystemOperations getFs()
