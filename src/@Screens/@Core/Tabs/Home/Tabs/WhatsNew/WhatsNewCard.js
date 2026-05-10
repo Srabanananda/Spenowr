@@ -30,7 +30,6 @@ import { useCallback } from 'react';
 import TrackPlayer from 'react-native-track-player';
 import { useFocusEffect } from '@react-navigation/native';
 import Video from 'react-native-video';
-import YoutubePlayer from 'react-native-youtube-iframe';
 
 const { height } = Dimensions.get('window');
 const dynamicHeight = height * 0.3;
@@ -90,10 +89,6 @@ const Card = ({ ...props }) => {
     const reportParams = {
         activity_institute_id: '', module_id, type
     };
-
-    console.log('====================================');
-    console.log('info of whatsnewcard', info);
-    console.log('====================================');
 
     const getType = () => {
         const CAT = GetCatValue(category) || '';
@@ -265,7 +260,7 @@ const Card = ({ ...props }) => {
     };
 
     return (
-        <View style={styles.cardBox}>
+        <View key={info.id} style={styles.cardBox}>
             <View style={styles.msgBoxWrapper}>
                 <View style={styles.artistMsgBox}>
                     <TouchableOpacity disabled={!activity_by} onPress={navigateArtist}>
@@ -311,7 +306,7 @@ const Card = ({ ...props }) => {
                 image_type === 'video' ? (
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                         <View style={{ width: '47%' }}>
-                            <DefaultButton buttonText={isPlaying ? 'Pause Video' : 'Play Video'} onPress={handleToggleVideo} />
+                            <DefaultButton buttonText={isPlaying ? 'Pause Video' : 'Play Video'} onPress={handleToggleVideo} startToPlay={isPlaying} />
                         </View>
                         <View style={{ width: '47%' }}>
                             <DefaultButton buttonText='Play Audio' onPress={() => callApi(info)} />

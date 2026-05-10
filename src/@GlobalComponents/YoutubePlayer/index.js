@@ -95,9 +95,6 @@ const YouTubePlayer = forwardRef(
           webViewProps={{
             androidLayerType: 'hardware', // ✅ fixes rendering issues on Android
           }}
-          onReady={() => {
-            setIsReady(true); // ✅ mark player as ready
-          }}
           onChangeState={(state) => {
             if (state === 'playing') {
               setPlaying(true);
@@ -105,9 +102,6 @@ const YouTubePlayer = forwardRef(
             if (state === 'ended') {
               setPlaying(false);
             }
-            // ✅ intentionally NOT handling 'paused'
-            // Android emits spurious 'paused' during buffering
-            // which would kill playback before it starts
           }}
         />
       </View>
