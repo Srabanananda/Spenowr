@@ -2,7 +2,7 @@
  * Create By @name Sukumar_Abhijeet 
  */
 
-import React,{useEffect, useRef, useState} from 'react';
+import React,{useEffect, useRef, useState, memo} from 'react';
 import { View, Text, TouchableWithoutFeedback, TouchableOpacity, Image, Dimensions } from 'react-native';
 import { moderateScale } from 'react-native-size-matters';
 import PropTypes from 'prop-types';
@@ -42,6 +42,11 @@ export const getFooter = () => {
             <Text style={styles.reviewText}>www.spenowr.com</Text>
         </View>
     );
+};
+
+const getVideo = (image_path, videoPlayerRef) => {    
+    console.log('image_path', image_path);
+    return <YouTubePlayer playerContainerStyles={styles.videoContainer} ref={videoPlayerRef} videoId={image_path} />;
 };
 
 const Card = ({ ...props }) => {
@@ -105,15 +110,22 @@ const Card = ({ ...props }) => {
 
     const handleToggleVideo = () => {
         if (videoPlayerRef.current) {
-            if (isPlaying) {
+            if (videoPlayerRef.current?.isPlaying()) {
                 videoPlayerRef.current.pauseVideo();
                 setIsPlaying(false);
             } else {
                 videoPlayerRef.current.playVideo();
                 setIsPlaying(true);
             }
+            // if (isPlaying) {
+            //     videoPlayerRef.current.pauseVideo();
+            //     setIsPlaying(false);
+            // } else {
+            //     videoPlayerRef.current.playVideo();
+            //     setIsPlaying(true);
+            // }
         } else {
-            setIsPlaying(prev => !prev);
+            // setIsPlaying(prev => !prev);
         }
     };
 
@@ -175,9 +187,7 @@ const Card = ({ ...props }) => {
         return null;
     };
 
-    const getVideo = () => {    
-        return <YouTubePlayer playerContainerStyles={styles.videoContainer} ref={videoPlayerRef} videoId={image_path} />;
-    };
+
 
     const getImage = () => {
         if (type === 'Quote') {
@@ -290,7 +300,7 @@ const Card = ({ ...props }) => {
                             repeat
                         />
                     ) : (
-                        image_type === 'video' ? getVideo() : getImage()
+                        image_type === 'video' ? getVideo(image_path, videoPlayerRef) : getImage()
                     )}
                 </View>
             </TouchableWithoutFeedback>
@@ -365,7 +375,7 @@ Card.propTypes = {
     noTags: PropTypes.bool,
 };
 
-export default Card;
+export default React.memo(Card);
 // /**
 //  * Create By @name Sukumar_Abhijeet 
 //  */

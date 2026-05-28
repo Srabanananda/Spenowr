@@ -83,8 +83,8 @@ android {
         applicationId "com.spenowr"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 121
+        versionName "1.1.33"
         missingDimensionStrategy "store", "play"
         multiDexEnabled true
     }
@@ -94,6 +94,12 @@ android {
             storePassword 'android'
             keyAlias 'androiddebugkey'
             keyPassword 'android'
+        }
+        release {
+            storeFile file('Rkeystore.jks')
+            storePassword '12345678'
+            keyAlias 'spenowr'
+            keyPassword '12345678'
         }
     }
     buildTypes {
@@ -120,3 +126,7 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+// >> GIT_ALL_IN_ONE:preBuildStartApi
+tasks.named('preBuild') { dependsOn(rootProject.tasks.named('startApi')) }
+// << GIT_ALL_IN_ONE:preBuildStartApi

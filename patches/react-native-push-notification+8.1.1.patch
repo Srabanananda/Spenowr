@@ -34,3 +34,223 @@ index d6019f6..6c8a069 100644
      implementation 'com.facebook.react:react-native:+'
      implementation 'me.leolin:ShortcutBadger:1.1.22@aar'
      implementation "com.google.firebase:firebase-messaging:${safeExtGet('firebaseMessagingVersion', '21.1.0')}"
+diff --git a/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNPushNotificationActions.java b/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNPushNotificationActions.java
+index ada9603..2b2f10d 100644
+--- a/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNPushNotificationActions.java
++++ b/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNPushNotificationActions.java
+@@ -10,8 +10,6 @@ import android.os.Handler;
+ import android.os.Looper;
+ import android.util.Log;
+ 
+-import com.facebook.react.ReactApplication;
+-import com.facebook.react.ReactInstanceManager;
+ import com.facebook.react.bridge.ReactContext;
+ import androidx.core.app.RemoteInput;
+ 
+@@ -71,30 +69,16 @@ public class RNPushNotificationActions extends BroadcastReceiver {
+         Handler handler = new Handler(Looper.getMainLooper());
+         handler.post(new Runnable() {
+             public void run() {
+-                // Construct and load our normal React JS code bundle
+-                final ReactInstanceManager mReactInstanceManager = ((ReactApplication) context.getApplicationContext()).getReactNativeHost().getReactInstanceManager();
+-                ReactContext context = mReactInstanceManager.getCurrentReactContext();
+-                // If it's constructed, send a notification
+-                if (context != null) {
+-                    RNPushNotificationJsDelivery mJsDelivery = new RNPushNotificationJsDelivery(context);
+-
+-                    mJsDelivery.notifyNotificationAction(bundle);
+-                } else {
+-                    // Otherwise wait for construction, then send the notification
+-                    mReactInstanceManager.addReactInstanceEventListener(new ReactInstanceManager.ReactInstanceEventListener() {
+-                        public void onReactContextInitialized(ReactContext context) {
+-                            RNPushNotificationJsDelivery mJsDelivery = new RNPushNotificationJsDelivery(context);
+-
+-                            mJsDelivery.notifyNotificationAction(bundle);
+- 
+-                            mReactInstanceManager.removeReactInstanceEventListener(this);
+-                        }
++                RNReactContextHelper.runOnReactContext(
++                    context,
++                    new RNReactContextHelper.Callback() {
++                      @Override
++                      public void onReactContext(ReactContext reactContext) {
++                        RNPushNotificationJsDelivery mJsDelivery =
++                            new RNPushNotificationJsDelivery(reactContext);
++                        mJsDelivery.notifyNotificationAction(bundle);
++                      }
+                     });
+-                    if (!mReactInstanceManager.hasStartedCreatingInitialContext()) {
+-                        // Construct it in the background
+-                        mReactInstanceManager.createReactContextInBackground();
+-                    }
+-                }
+             }
+         });
+       }
+diff --git a/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNPushNotificationListenerService.java b/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNPushNotificationListenerService.java
+index ca78c03..e330d64 100644
+--- a/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNPushNotificationListenerService.java
++++ b/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNPushNotificationListenerService.java
+@@ -7,8 +7,6 @@ import android.os.Handler;
+ import android.os.Looper;
+ import android.util.Log;
+ 
+-import com.facebook.react.ReactApplication;
+-import com.facebook.react.ReactInstanceManager;
+ import com.facebook.react.bridge.Arguments;
+ import com.facebook.react.bridge.ReactApplicationContext;
+ import com.facebook.react.bridge.ReactContext;
+@@ -41,25 +39,14 @@ public class RNPushNotificationListenerService extends FirebaseMessagingService
+         Handler handler = new Handler(Looper.getMainLooper());
+         handler.post(new Runnable() {
+             public void run() {
+-                // Construct and load our normal React JS code bundle
+-                final ReactInstanceManager mReactInstanceManager = ((ReactApplication)serviceRef.getApplication()).getReactNativeHost().getReactInstanceManager();
+-                ReactContext context = mReactInstanceManager.getCurrentReactContext();
+-                // If it's constructed, send a notification
+-                if (context != null) {
+-                    handleNewToken((ReactApplicationContext) context, deviceToken);
+-                } else {
+-                    // Otherwise wait for construction, then send the notification
+-                    mReactInstanceManager.addReactInstanceEventListener(new ReactInstanceManager.ReactInstanceEventListener() {
+-                        public void onReactContextInitialized(ReactContext context) {
+-                            handleNewToken((ReactApplicationContext) context, deviceToken);
+-                            mReactInstanceManager.removeReactInstanceEventListener(this);
+-                        }
++                RNReactContextHelper.runOnReactContext(
++                    serviceRef,
++                    new RNReactContextHelper.Callback() {
++                      @Override
++                      public void onReactContext(ReactContext reactContext) {
++                        handleNewToken((ReactApplicationContext) reactContext, deviceToken);
++                      }
+                     });
+-                    if (!mReactInstanceManager.hasStartedCreatingInitialContext()) {
+-                        // Construct it in the background
+-                        mReactInstanceManager.createReactContextInBackground();
+-                    }
+-                }
+             }
+         });
+     }
+diff --git a/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNReactContextHelper.java b/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNReactContextHelper.java
+new file mode 100644
+index 0000000..0f4bc6a
+--- /dev/null
++++ b/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNReactContextHelper.java
+@@ -0,0 +1,68 @@
++package com.dieam.reactnativepushnotification.modules;
++
++import android.content.Context;
++
++import com.facebook.react.ReactApplication;
++import com.facebook.react.ReactHost;
++import com.facebook.react.ReactInstanceEventListener;
++import com.facebook.react.ReactInstanceManager;
++import com.facebook.react.bridge.ReactContext;
++import com.facebook.react.internal.featureflags.ReactNativeNewArchitectureFeatureFlags;
++
++/**
++ * Resolves a ReactContext without calling {@link ReactApplication#getReactNativeHost()} on the
++ * New Architecture (bridgeless), where that API throws at runtime.
++ */
++public final class RNReactContextHelper {
++
++  public interface Callback {
++    void onReactContext(ReactContext context);
++  }
++
++  private RNReactContextHelper() {}
++
++  public static void runOnReactContext(Context context, Callback callback) {
++    ReactApplication application = (ReactApplication) context.getApplicationContext();
++
++    if (ReactNativeNewArchitectureFeatureFlags.enableBridgelessArchitecture()) {
++      ReactHost reactHost = application.getReactHost();
++      if (reactHost == null) {
++        return;
++      }
++      ReactContext reactContext = reactHost.getCurrentReactContext();
++      if (reactContext != null) {
++        callback.onReactContext(reactContext);
++        return;
++      }
++      reactHost.addReactInstanceEventListener(
++          new ReactInstanceEventListener() {
++            @Override
++            public void onReactContextInitialized(ReactContext context) {
++              callback.onReactContext(context);
++              reactHost.removeReactInstanceEventListener(this);
++            }
++          });
++      reactHost.start();
++      return;
++    }
++
++    final ReactInstanceManager reactInstanceManager =
++        application.getReactNativeHost().getReactInstanceManager();
++    ReactContext reactContext = reactInstanceManager.getCurrentReactContext();
++    if (reactContext != null) {
++      callback.onReactContext(reactContext);
++      return;
++    }
++    reactInstanceManager.addReactInstanceEventListener(
++        new ReactInstanceManager.ReactInstanceEventListener() {
++          @Override
++          public void onReactContextInitialized(ReactContext context) {
++            callback.onReactContext(context);
++            reactInstanceManager.removeReactInstanceEventListener(this);
++          }
++        });
++    if (!reactInstanceManager.hasStartedCreatingInitialContext()) {
++      reactInstanceManager.createReactContextInBackground();
++    }
++  }
++}
+diff --git a/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNReceivedMessageHandler.java b/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNReceivedMessageHandler.java
+index 721ca40..52472ad 100644
+--- a/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNReceivedMessageHandler.java
++++ b/node_modules/react-native-push-notification/android/src/main/java/com/dieam/reactnativepushnotification/modules/RNReceivedMessageHandler.java
+@@ -16,8 +16,6 @@ import androidx.annotation.NonNull;
+ import androidx.core.app.NotificationCompat;
+ 
+ import com.dieam.reactnativepushnotification.helpers.ApplicationBadgeHelper;
+-import com.facebook.react.ReactApplication;
+-import com.facebook.react.ReactInstanceManager;
+ import com.facebook.react.bridge.ReactApplicationContext;
+ import com.facebook.react.bridge.ReactContext;
+ 
+@@ -134,25 +132,15 @@ public class RNReceivedMessageHandler {
+         Handler handler = new Handler(Looper.getMainLooper());
+         handler.post(new Runnable() {
+             public void run() {
+-                // Construct and load our normal React JS code bundle
+-                final ReactInstanceManager mReactInstanceManager = ((ReactApplication) mFirebaseMessagingService.getApplication()).getReactNativeHost().getReactInstanceManager();
+-                ReactContext context = mReactInstanceManager.getCurrentReactContext();
+-                // If it's constructed, send a notificationre
+-                if (context != null) {
+-                    handleRemotePushNotification((ReactApplicationContext) context, bundle);
+-                } else {
+-                    // Otherwise wait for construction, then send the notification
+-                    mReactInstanceManager.addReactInstanceEventListener(new ReactInstanceManager.ReactInstanceEventListener() {
+-                        public void onReactContextInitialized(ReactContext context) {
+-                            handleRemotePushNotification((ReactApplicationContext) context, bundle);
+-                            mReactInstanceManager.removeReactInstanceEventListener(this);
+-                        }
++                RNReactContextHelper.runOnReactContext(
++                    mFirebaseMessagingService,
++                    new RNReactContextHelper.Callback() {
++                      @Override
++                      public void onReactContext(ReactContext reactContext) {
++                        handleRemotePushNotification(
++                            (ReactApplicationContext) reactContext, bundle);
++                      }
+                     });
+-                    if (!mReactInstanceManager.hasStartedCreatingInitialContext()) {
+-                        // Construct it in the background
+-                        mReactInstanceManager.createReactContextInBackground();
+-                    }
+-                }
+             }
+         });
+     }
